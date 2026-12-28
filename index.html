@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Deze regel blokkeert elk contact met andere websites -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M9ZQAFjs5X5P7X1StXETfe13r1csexr2GwDxzTSYI3I='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gAEQyHR2gbK/FrQt7sdeyf3QOZCMUjwswZSilvpfawU='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -246,6 +246,27 @@ const DAGWOORD = [
 ];
 const PINWOORD = [['Boodschappen', /BAKKER|SLAGER|GROENTE|SLIJTERIJ|KAAS|VISHANDEL|TOKO|\bMARKT\b/]];
 
+/* Ruimere woorden, alleen voor het gokken bij kleine bedragen */
+const GOKWOORD = [
+  ['Boodschappen', /SUPER|MARKT|BAKKER|BROOD|BAKERY|SLAGER|GROENTE|FRUIT|\bVIS|KAAS|SLIJTER|DRANK|WIJN|TOKO|FOOD ?(STORE|MARKET)|NATUURWINKEL|BOODSCHAP|NOTEN|BOERDERIJ|AVONDWINKEL|NIGHT ?SHOP/],
+  ['Uit eten', /RESTAUR|\bCAF|KOFFIE|COFFEE|ESPRESSO|BARISTA|\bBAR\b|\bPUB\b|KROEG|LUNCH|DINER|\bETEN\b|ETENTJE|BORREL|PIZZA|PASTA|BURGER|GRILL|SNACK|FRIET|PATAT|FRITUUR|BROODJE|\bIJS|GELATO|WOK|SUSHI|RAMEN|THAI|INDIAAS|CHINEES|KITCHEN|KEUKEN|EETHU|\bEET|TERRAS|STRANDPAV|PAVILJOEN|BEACH|KANTINE|CATERING|BROUWERIJ|FOODTRUCK|KIOSK|VENDING|AUTOMAAT(?!\w)|SELECTA|DRINKS|BIER/],
+  ['Vervoer', /PARK|TANK|BENZINE|DIESEL|BRANDSTOF|LAADSESSIE|CHARG|\bTAXI|TREIN|\bBUS\b|METRO|VEERPONT|VEERDIENST|FERRY|\bTOL\b|FIETS|BIKE|\bAUTO|BANDEN|PETROL|OLIE/],
+  ['Kleding', /SCHOEN|SHOE|FASHION|KLED|JEANS|LINGERIE|\bSOK|TEXTIEL|BOUTIQUE|OUTLET/],
+  ['Huis en tuin', /TUIN|BLOEM|PLANT|BOUW|VERF|IJZERWAREN|HOUT|INTERIEUR|WOON|KEUKENGEREI|HUISHOUD|ELEKTR|LAMP|MEUB|KRINGLOOP/],
+  ['Gezondheid', /APOTH|DOKTER|ARTS|PRAKTIJK|KLINIEK|THERAP|KAPP|HAIR|BEAUTY|SALON|NAGEL|NAILS|HUIDZORG|COSMET|PARFUM|OPTIEK|PEDICURE/],
+  ['Vrije tijd', /BIOS|FILM|FESTIVAL|TICKET|KAARTJE|CONCERT|SPORT|ZWEM|SPEEL|\bTOY|GAME|BOEK|\bBOOK|MUZIEK|MUSIC|MUSEUM|\bZOO\b|PRETPARK|ATTRACTIE|BOWL|KERMIS|UITJE|HOBBY|VAKANTIE|HOSTEL|CAMPING|VERENIGING/]
+];
+function gok(r, lijkt) {
+  if (r.m > 0) return r.pin ? 'Overig' : INK;
+  const n = naamNorm(r.n), alles = isTikkie(r) || TUSSEN.test(n) || !r.pin ? n + ' ' + r.x.toUpperCase() : n;
+  for (const [c, re] of GOKWOORD) if (re.test(n)) return c;
+  const w1 = n.split(' ')[0]; if ((r.pin || r.k === 'ID') && w1.length > 3 && lijkt[w1]) return lijkt[w1];
+  if (alles !== n) for (const [c, re] of GOKWOORD) if (re.test(alles)) return c;
+  const u = r.pin && r.x.match(/\b([01]\d|2[0-3]):([0-5]\d)\b/);
+  if (u) { const t = +u[1] + u[2] / 60; if (t >= 18.5 || t < 5 || (t >= 11.5 && t < 14 && r.m > -2000)) return 'Uit eten'; }
+  return 'Overig';
+}
+
 function herken(t) {
   const N = naamNorm(t.n), pin = /^(BA|GM|PK)$/.test(t.k) || /betaalautomaat|payment terminal/i.test(t.t), alles = N + ' ' + t.x.toUpperCase();
   if (t.m > 0) {
@@ -345,6 +366,17 @@ function reken(S, vandaag) {
     D.vast.push({ key, naam: o.naam || toon(z.n), se, act, pm: act.reduce((a, s) => a + s.pm, 0), wens: o.p || 0, laatst: z.dn, p: (act[0] || se[0]).p, vier: (act[0] || se[0]).vier, gok: (act[0] || se[0]).gok });
   }
   D.vast.sort((a, b) => b.pm - a.pm);
+  // kleine bedragen automatisch indelen (alleen als dat aanstaat; niets wordt vastgelegd)
+  const kl = S.set.klein, stem = {}, lijkt = {};
+  D.los = rs.filter(r => !r.cat);
+  if (kl) {
+    if (kl.wijze === 'gok') {
+      for (const r of rs) if (r.cat && r.m < 0 && r.pin && soort(r.cat) === 'dag' && r.cat !== 'Overig') { const k = naamNorm(r.n).split(' ')[0]; if (k.length > 3) { stem[k] = stem[k] || {}; stem[k][r.cat] = (stem[k][r.cat] || 0) + 1; } }
+      for (const [k, o] of Object.entries(stem)) { const l = Object.entries(o).sort((a, b) => b[1] - a[1]), n = l.reduce((a, q) => a + q[1], 0); if (l[0][1] / n >= .75) lijkt[k] = l[0][0]; }
+    }
+    for (const r of D.los) if (Math.abs(r.m) < kl.tot) { r.cat = kl.wijze === 'gok' ? gok(r, lijkt) : r.m > 0 ? INK : 'Overig'; r.gok = true; }
+  }
+  D.gokN = rs.filter(r => r.gok).length;
   // grote uitgaven zijn eenmalig
   for (const r of rs) if (r.auto && r.cat && soort(r.cat) === 'dag' && r.cat !== 'Boodschappen' && r.m <= -S.set.grens) r.cat = EENM;
   // perioden
@@ -456,7 +488,7 @@ function voorbeeld(vandaag) {
   return { namen: { [G]: ['Gezamenlijk', 'betaal'], [A]: ['Privé 1', 'betaal'], [B]: ['Privé 2', 'betaal'], [X]: ['Sparen', 'spaar'] }, bestanden: Object.entries(rij).map(([r, l]) => [`${r}_${iso(begin)}_${iso(vandaag)}.csv`, [q(kop), ...l.sort((a, b) => b[0] - a[0]).map(v => q([iso(v[0]).replace(/-/g, ''), ...v.slice(1)]))].join('\r\n')]) };
 }
 /* ---------- Opslag (alleen op dit apparaat) ---------- */
-const VERSIE = '1.0';
+const VERSIE = '1.1';
 let S = leeg(), D = {}, echt = null; // echt = bewaarde gegevens tijdens het voorbeeld
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -479,6 +511,7 @@ const datL = n => { const [y, m, d] = ymd(n); return `${d} ${MND[m]} ${y}`; };
 const perN = p => `${ymd(p.van)[2]} ${MND[ymd(p.van)[1]]} t/m ${ymd(p.tot)[2]} ${MND[ymd(p.tot)[1]]}`;
 const mv = (n, e, m) => n + ' ' + (n === 1 ? e : m);
 const freq = (p, vier) => vier ? 'Elke 4 weken' : ({ 1: 'Maandelijks', 3: 'Per kwartaal', 6: 'Per half jaar', 12: 'Jaarlijks' }[p] || '');
+const GOK = 'Automatisch ingedeeld';
 let scherm = 'overzicht', perI = null, jaar = null, zoek = { q: '', cat: '', per: '', jaar: '' }, max = 100;
 const T = [['overzicht', 'Overzicht'], ['lijst', 'Controlelijst'], ['vast', 'Vaste lasten'], ['budget', 'Budgetten'], ['jaar', 'Jaar'], null, ['tx', 'Transacties'], ['inst', 'Instellingen']];
 const kop = (t, s, r = '') => `<header><div><h1 tabindex="-1">${t}</h1><div class="sub">${s}</div></div><div class="rij">${r}</div></header>`;
@@ -492,6 +525,13 @@ function verversen(houd = true) {
   main.innerHTML = `<div class="in">${echt ? '<div class="ban b"><span><b>Dit is een voorbeeld.</b> Alle bedragen zijn verzonnen.</span><button class="kn" data-a="stopvb">Stoppen</button></div>' : ''}${D.leeg && scherm !== 'inst' ? welkom() : SCHERM[scherm]()}</div>`;
   main.scrollTop = houd ? y : 0;
 }
+function kleinKaart() {
+  const k = S.set.klein, tot = k ? k.tot : kleinTot; if (!D.los.length) return '';
+  const n = D.los.filter(r => Math.abs(r.m) < tot).length;
+  if (k) return `<section class="k" style="display:flex;flex-direction:column;gap:14px"><div><h2>${mv(D.gokN, 'klein bedrag', 'kleine bedragen')} automatisch ingedeeld</h2><p class="sub">Alles onder ${eu0(k.tot)} ${k.wijze === 'gok' ? 'is een gok van de app' : 'staat in Overig, inkomsten in Overige inkomsten'}. Dit geldt ook voor nieuwe bestanden.</p></div><div class="rij"><button class="kn p" data-a="gokzien">Bekijken</button><button class="kn" data-a="klein" data-v="${k.wijze === 'gok' ? 'overig' : 'gok'}">${k.wijze === 'gok' ? 'Toch alles naar Overig' : 'Toch laten gokken'}</button><button class="kn" data-a="kleinuit">Uitzetten</button></div></section>`;
+  return `<section class="k" style="display:flex;flex-direction:column;gap:14px"><div><h2>Kleine bedragen in één keer</h2><p class="sub">Je kunt dit altijd weer uitzetten.</p></div><div class="rij"><label class="rij" for="kltot" style="gap:10px">Onder <span>€</span><input type="number" id="kltot" inputmode="numeric" min="1" step="5" value="${tot / 100}" style="width:100px;margin:0"></label><span><b>${n} van de ${D.los.length}</b> open transacties</span></div><div class="rij"><button class="kn p" data-a="klein" data-v="gok"${n ? '' : ' disabled'}>Laat de app gokken</button><button class="kn" data-a="klein" data-v="overig"${n ? '' : ' disabled'}>Overslaan (naar Overig)</button></div></section>`;
+}
+let kleinTot = 7000;
 function installTip() { return navigator.standalone === false ? '<div class="ban"><span><b>Zet de app eerst op je beginscherm.</b> Tik op Deel en dan op "Zet op beginscherm". Open hem daarna via het icoon en laad pas dan je bestanden. Safari en het icoon delen hun gegevens niet.</span></div>' : ''; }
 const welkom = () => `${kop('Welkom', 'Je gegevens blijven op dit apparaat')}${installTip()}<section class="k leeg"><h2>Laad je ING-bestanden</h2><p class="sub">Eén puntkommagescheiden CSV per rekening, het liefst over 13 maanden of meer.<br>Je kunt meerdere bestanden tegelijk kiezen.</p><div class="rij">${laadKnop}<button class="kn" data-a="voorbeeld">Eerst een voorbeeld bekijken</button></div><button class="kn" data-a="terug">Back-up terugzetten</button></section>`;
 
@@ -520,6 +560,7 @@ ${D.open.length ? `<button class="ban" data-a="ga" data-v="lijst"><span><b>${mv(
     const n = D.open.length;
     return kop('Controlelijst', n ? 'Tik op de juiste categorie. De app onthoudt je keuze.' : 'Je bent helemaal bij', laadKnop) + `
 <section class="k" style="padding:16px 24px"><div class="tus" style="margin-bottom:10px"><b>${D.bekend}% van je transacties is ingedeeld</b><span class="sub">${n ? 'nog ' + mv(n, 'naam', 'namen') : 'klaar'}</span></div><div class="voort"><i style="width:${D.bekend}%"></i></div></section>
+${kleinKaart()}
 ${n ? D.open.slice(0, 12).map(o => { const t = o.l[o.l.length - 1]; const rek = [...new Set(o.l.map(r => S.accounts[r.a]?.naam))].join(', '); return `<section class="k" style="display:flex;flex-direction:column;gap:14px"><div class="tus"><div class="g"><b style="font-size:18px">${esc(toon(t.n))}</b> <span class="sub" style="margin-left:6px">${o.l.length > 1 ? o.l.length + ' keer, laatst ' : ''}${dat(t.dn)}, ${esc(rek)}</span>${isTikkie(t) || !t.pin && t.x ? `<div class="sub klein" style="overflow-wrap:anywhere">${esc(t.x.slice(0, 110))}</div>` : ''}</div><b style="font-size:18px;white-space:nowrap" class="${o.som > 0 ? 'plus' : ''}">${o.som > 0 ? '+\u00a0' : ''}${eu2(Math.abs(o.som))}</b></div><div class="chips">${o.tips.map((c, i) => `<button class="kn${i ? '' : ' p'}" data-a="kies" data-id="${esc(o.id)}" data-v="${esc(c)}">${esc(c)}</button>`).join('')}<button class="kn" data-a="anders" data-id="${esc(o.id)}">Andere categorie</button></div></section>`; }).join('') + (n > 12 ? `<p class="sub" style="text-align:center">Daarna nog ${n - 12}. De grootste bedragen staan bovenaan.</p>` : '')
       : `<section class="k leeg"><h2>Alles is ingedeeld</h2><p class="sub">De volgende keer herkent de app deze namen vanzelf.</p><button class="kn p" data-a="ga" data-v="overzicht">Naar het overzicht</button></section>`}`;
   },
@@ -557,7 +598,7 @@ ${rij.map(r => { const f = r.b ? r.u / r.b : r.u > 0 && !r.o ? 1 : 0, w = r.b &&
 <p class="sub klein">Tik op een bedrag om de transacties te zien.${half.length ? ` Niet compleet: ${half.map(p => MND[p.mnd]).join(' en ')}.` : ''}${D.start.dag > 15 ? ` Een maand loopt hier van salaris tot salaris, dus januari begint eind december.` : ''}</p>`;
   },
   tx() {
-    const opt = [VAST, ...D.dag, EENM, SAL, INK, SPAAR, EIGEN, OPEN];
+    const opt = [VAST, ...D.dag, EENM, SAL, INK, SPAAR, EIGEN, OPEN, ...(D.gokN ? [GOK] : [])];
     return kop('Transacties', 'Zoek een betaling of pas de categorie aan', laadKnop) + `<section class="k"><div class="veld"><label>Zoeken<input type="search" id="zq" value="${esc(zoek.q)}" placeholder="Naam, omschrijving of bedrag" autocomplete="off"></label><label>Categorie<select id="zc"><option value="">Alle</option>${opt.map(c => `<option${zoek.cat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label><label>Periode<select id="zp"><option value="">Alles</option>${[...new Set(D.per.map(p => p.jaar))].reverse().map(j => `<option value="j${j}"${zoek.jaar == j ? ' selected' : ''}>Heel ${j}</option>`).join('')}${[...D.per].reverse().map(p => `<option value="${p.i}"${zoek.per === p.i ? ' selected' : ''}>${MND[p.mnd]} ${p.jaar}</option>`).join('')}</select></label></div></section><section class="k" id="txl">${txLijst()}</section>`;
   },
   inst() {
@@ -571,10 +612,10 @@ ${D.leeg ? '' : `<section class="k"><h2>Eigen categorieën</h2><div class="chips
   }
 };
 const gaten = () => D.gaten.slice(0, 3).map(g => `<div class="ban"><span><b>${esc(g.naam)}</b> mist ${datL(g.van)} t/m ${datL(g.tot)}. Daardoor kan het overzicht niet kloppen.</span><button class="kn" data-a="gatok" data-v="${g.a}" data-s="${g.sig}">Klopt zo</button></div>`).join('');
-const txRij = r => `<button class="l" data-a="tx" data-v="${esc(r.id)}"><span class="dat">${dat(r.dn)}</span><span class="g">${esc(toon(r.n))}<br><span class="sub klein">${esc(r.cat || OPEN)} · ${esc(S.accounts[r.a]?.naam)}</span></span><b class="${r.m > 0 ? 'plus' : ''}">${r.m > 0 ? '+\u00a0' : ''}${eu2(Math.abs(r.m))}</b></button>`;
+const txRij = r => `<button class="l" data-a="tx" data-v="${esc(r.id)}"><span class="dat">${dat(r.dn)}</span><span class="g">${esc(toon(r.n))}<br><span class="sub klein">${esc(r.cat || OPEN)}${r.gok ? ' (gok)' : ''} · ${esc(S.accounts[r.a]?.naam)}</span></span><b class="${r.m > 0 ? 'plus' : ''}">${r.m > 0 ? '+\u00a0' : ''}${eu2(Math.abs(r.m))}</b></button>`;
 function txLijst() {
   const q = zoek.q.trim().toLowerCase(), qb = q.replace(/[€\s.]/g, '').replace(',', '.');
-  const l = D.rs.filter(r => (!zoek.cat || (r.cat || OPEN) === zoek.cat) && (zoek.per === '' || r.pi === zoek.per) && (!zoek.jaar || D.per[r.pi].jaar == zoek.jaar) && (!q || (r.n + ' ' + r.x).toLowerCase().includes(q) || (/^\d/.test(qb) && (Math.abs(r.m) / 100).toFixed(2).startsWith(qb)))).reverse();
+  const l = D.rs.filter(r => (!zoek.cat || (zoek.cat === GOK ? r.gok : (r.cat || OPEN) === zoek.cat)) && (zoek.per === '' || r.pi === zoek.per) && (!zoek.jaar || D.per[r.pi].jaar == zoek.jaar) && (!q || (r.n + ' ' + r.x).toLowerCase().includes(q) || (/^\d/.test(qb) && (Math.abs(r.m) / 100).toFixed(2).startsWith(qb)))).reverse();
   const s = l.reduce((a, r) => a + r.m, 0);
   let jr = null; return `<div class="tus"><b>${mv(l.length, 'transactie', 'transacties')}</b><b>${s > 0 ? '+\u00a0' : ''}${eu2(s)}</b></div>` + l.slice(0, max).map(r => { const y = ymd(r.dn)[0], h = y !== jr ? `<h3 class="sub" style="padding-top:16px">${y}</h3>` : ''; jr = y; return h + txRij(r); }).join('') + (l.length > max ? '<button class="kn" style="width:100%;margin-top:12px" data-a="meer">Toon meer</button>' : '');
 }
@@ -658,6 +699,9 @@ const ACT = {
   laden: () => { if (echt) return meld('Stop eerst het voorbeeld.'); kiesBestand('#fcsv'); }, terug: () => kiesBestand('#fbak'),
   per: v => { perI = +v; if (perI >= D.per.length - 1) perI = null; verversen(); }, jr: v => { jaar = +v; verversen(); },
   sluit: () => sluit(), ja: () => { const k = klaar; klaar = null; if (k) k(); }, stopladen: () => { delete dlg.dataset.vast; sluit(); },
+  klein: v => { const i = $('#kltot'), t = S.set.klein ? S.set.klein.tot : i && +i.value > 0 ? Math.round(+i.value * 100) : kleinTot; S.set.klein = { tot: t, wijze: v }; bewaar(); verversen(false); meld(mv(D.gokN, 'transactie', 'transacties') + ' ingedeeld'); },
+  kleinuit: () => { kleinTot = S.set.klein.tot; delete S.set.klein; bewaar(); verversen(false); },
+  gokzien: () => { ACT.ga('tx'); zoek.cat = GOK; verversen(false); },
   naarlijst: () => ACT.ga('lijst'), undo: () => { const u = terugdraai; $('#toast').hidden = true; if (u) u(); },
   kies: (v, b) => groepKies(b.dataset.id, v),
   anders: (v, b) => { const o = D.open.find(x => x.id === b.dataset.id); if (o) catKiezer(esc(toon(o.l[0].n)), null, c => { sluit(); groepKies(o.id, c); }); },
@@ -690,6 +734,7 @@ document.addEventListener('change', e => {
   if (t.id === 'fcsv' && t.files.length) laden([...t.files]); else if (t.id === 'fbak' && t.files.length) terugLees(t.files[0]);
   else if (t.id === 'zc') { zoek.cat = t.value; max = 100; $('#txl').innerHTML = txLijst(); }
   else if (t.id === 'zp') { zoek.jaar = t.value[0] === 'j' ? t.value.slice(1) : ''; zoek.per = t.value && !zoek.jaar ? +t.value : ''; max = 100; $('#txl').innerHTML = txLijst(); }
+  else if (t.id === 'kltot') { if (+t.value > 0) kleinTot = Math.round(+t.value * 100); verversen(); }
   else if (t.id === 'istart') { S.set.start = t.value === 'auto' ? 'auto' : +t.value; bewaar(); verversen(); }
   else if (t.id === 'igrens') { const n = +t.value; if (n >= 50) { S.set.grens = Math.round(n * 100); bewaar(); } verversen(); }
 });
