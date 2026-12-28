@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Deze regel blokkeert elk contact met andere websites -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+Ce4IxxuX1UdsFDqNDimPuUIsQQjZmiSzddQJpVE5cA='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DYPgi/Iq8Wbw6aofCxHx17PGBgEJSzInfboy2c2I4FA='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -94,6 +94,12 @@ main{padding:calc(20px + env(safe-area-inset-top)) 20px 28px}
 .seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:#DCE6E3}.seg button{flex:1;min-height:46px;border:0;border-radius:11px;background:none;font-weight:600}.seg button[aria-pressed=true]{background:#fff}.seg button:disabled{opacity:.45}
 .kol{display:flex;gap:2px}.kol button{flex:1;min-width:0;border:0;background:none;padding:0;display:flex;flex-direction:column}.kol button>span:first-child{width:100%}.kol i{display:block;width:62%;max-width:44px;border-radius:4px 4px 0 0}.kol small{font-size:12px;line-height:20px;color:var(--ink)}.kol em{font-style:normal;font-size:14px;color:var(--grijs);text-align:center;width:100%;padding-top:4px}
 @media (max-width:640px){.kol small{font-size:10px}.kol button:nth-last-child(even) small{visibility:hidden}.kol em{font-size:11px}}
+
+.wv{display:flex;align-items:stretch;gap:4px}.wv .l{flex:1;min-width:0}
+.vk{flex:none;width:44px;min-height:44px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:flex-start;cursor:pointer}
+.vk i{width:26px;height:26px;border:2px solid #7C9691;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.vk.aan i{background:var(--groen);border-color:var(--groen)}.vk.aan i:after{content:"";width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+input[type=date]{min-height:46px;padding:0 14px;border:1px solid #9DB5B0;border-radius:12px;background:#fff;font-size:16px}
 </style>
 </head>
 <body>
@@ -122,7 +128,7 @@ const VASTECATS = [VAST, EENM, SAL, INK, SPAAR, BELEG, EIGEN];
 const dagcats = S => [...DAGCATS.slice(0, -1), ...S.cats, 'Overig'];
 const soort = c => c === SAL || c === INK ? 'in' : c === SPAAR ? 'spaar' : c === BELEG ? 'beleg' : c === EIGEN ? 'eigen' : c === VAST ? 'vast' : c === EENM ? 'eenm' : 'dag';
 
-const leeg = () => ({ v: 1, accounts: {}, tx: [], rules: {}, budgets: {}, vast: {}, inko: {}, cats: [], set: { start: 'auto', grens: 25000 }, lastImport: null, lastBackup: null });
+const leeg = () => ({ v: 1, accounts: {}, tx: [], rules: {}, budgets: {}, vast: {}, inko: {}, cats: [], weg: {}, set: { start: 'auto', grens: 25000 }, lastImport: null, lastBackup: null });
 
 /* ---------- CSV lezen ---------- */
 function csvRijen(t) {
@@ -304,7 +310,7 @@ function reeksen(rs, bekend, wens, eindVan, eind, begin) {
         const z = s.r[s.r.length - 1], g = r.dn - z.dn, q = r.m / z.m; let k = klasse(g);
         if (s.p && k !== s.p) k = s.p === 1 && g > 50 && g < 70 ? 1 : 0;
         if (!k) continue;
-        const los = bekend || r.ic; if (q > (los ? 1.7 : 1.18) || q < (los ? .58 : .85)) continue;
+        const los = bekend || r.ic; if (q > (r.sal ? 3.2 : los ? 1.7 : 1.18) || q < (r.sal ? .3 : los ? .58 : .85)) continue; // salaris met een extra uitkering blijft salaris
         const sc = Math.abs(Math.log(q)) + (s.p ? 0 : .05); if (sc < bs) { bs = sc; best = [s, k]; }
       }
       if (best) { best[0].r.push(r); best[0].p = best[1]; } else L.push({ p: 0, r: [r] });
@@ -353,7 +359,7 @@ function vasteInkomsten(S, D, rs, spa, eindVan, eind, begin) {
   for (const r of rs) if (r.m > 0 && !spa.has(r.a) && r.cat && (soort(r.cat) === 'in' || r.cat === VAST) && !r.key.startsWith('T:')) { r.ik = inkSleutel(r); if (!g.has(r.ik)) g.set(r.ik, []); g.get(r.ik).push(r); }
   for (const [k, l] of g) {
     const z = l[l.length - 1], sal = z.cat === SAL, o = S.inko[k] || {}, basis = TOESL.test(k) && isFiscus(z) ? toon(k) : k.endsWith(' KINDEROPVANG') ? 'Kinderopvang ' + toon(z.n) : toon(z.n);
-    const se = reeksen(l.map(r => ({ ...r, m: -r.m, ic: true })), false, o.p, eindVan, eind, begin);
+    const se = reeksen(l.map(r => ({ ...r, m: -r.m, ic: true, sal })), false, o.p, eindVan, eind, begin);
     for (const s of se) if (sal) { s.bedrag = median(s.r.slice(-6).map(r => -r.m)); s.pm = Math.round(s.vier ? s.bedrag * 13 / 12 : s.bedrag / s.p); }
     const maak = (key, naam, se, los) => {
       const q = S.inko[key] || {}, act = se.filter(s => !s.stop);
@@ -375,7 +381,7 @@ function vasteInkomsten(S, D, rs, spa, eindVan, eind, begin) {
 
 /* ---------- Spaarbestand koppelen aan betaalrekeningen ---------- */
 function koppelSparen(S, D, rs, own, spa) {
-  D.spaarOpen = []; if (!spa.size) return;
+  D.spaarOpen = []; if (!spa.size) return eigenGeld(S, rs, own, spa);
   const isR = r => r.cat === INK, sp = rs.filter(r => spa.has(r.a) && !isR(r)), bet = new Map();
   // tussen twee spaarrekeningen: geen storting en geen opname
   for (const r of sp) if (r.m < 0 && !r.kop) { const q = sp.find(x => !x.kop && x.a !== r.a && x.m === -r.m && Math.abs(x.dn - r.dn) <= 4); if (q) r.kop = q.kop = 'spaar'; }
@@ -393,9 +399,24 @@ function koppelSparen(S, D, rs, own, spa) {
   const al = new Map(); for (const r of rs) if (r.kop === 'betaal' && !spa.has(r.a) && r.c && !own.has(r.c)) al.set(r.c, (al.get(r.c) || 0) + 1);
   for (const r of rs) if (!spa.has(r.a) && !r.kop && al.get(r.c) >= 2 && (r.auto || r.cat === EIGEN)) r.cat = SPAAR;
   D.spaarOpen = sp.filter(r => !r.kop);
+  eigenGeld(S, rs, own, spa);
+}
+function eigenGeld(S, rs, own, spa) {
   // eigen geld zonder tegenhanger op een geladen rekening: van of naar een oude spaarrekening
-  const eig = rs.filter(r => r.cat === EIGEN && !spa.has(r.a)), op = new Set();
-  for (const r of eig) if (!op.has(r) && !own.has(r.c)) { const q = eig.find(x => x !== r && !op.has(x) && x.a !== r.a && x.m === -r.m && Math.abs(x.dn - r.dn) <= 7); if (q) { op.add(r); op.add(q); } else r.cat = SPAAR; }
+  const eig = rs.filter(r => r.cat === EIGEN && !spa.has(r.a)), per = new Map();
+  for (const r of rs) { const k = r.a + '|' + r.m; if (!per.has(k)) per.set(k, []); per.get(k).push(r); }
+  const zoek = (r, l) => l.filter(x => x !== r && !x.mede && x.a !== r.a && Math.abs(x.dn - r.dn) <= 7).sort((a, b) => Math.abs(a.dn - r.dn) - Math.abs(b.dn - r.dn))[0];
+  const bij = {}; for (const r of rs) { const q = bij[r.a] = bij[r.a] || { a: r.dn, b: r.dn }; q.b = r.dn; }
+  for (const r of eig) if (!r.mede && own.has(r.c)) { const q = zoek(r, per.get(r.c + '|' + -r.m) || []); if (q) { r.mede = q; q.mede = r; } }
+  for (const r of eig) if (!r.mede) { const q = zoek(r, eig.filter(x => x.m === -r.m)); if (q) { r.mede = q; q.mede = r; } }
+  for (const r of eig) if (!r.mede) {
+    // staat de andere rekening wel in de app maar niet deze boeking, dan was het geen overboeking tussen die twee
+    const vol = q => q && r.dn >= q.a && r.dn <= q.b, dek = (S.accounts[r.c]?.dek || []).some(([a, b]) => r.dn >= dnr(a) && r.dn <= dnr(b));
+    const kort = r.m > 0 && rs.some(x => spa.has(x.a) && x.cat !== INK && x.dn - r.dn >= -3 && x.dn - r.dn <= 60 && x.m >= r.m * .5);
+    if (own.has(r.c) && !vol(bij[r.c]) && !dek && !kort) continue;
+    const g = r.auto && own.has(r.c) && ((r.m > 0 && S.rules[r.key + '|+']) || S.rules[r.key]);
+    r.cat = g && g !== EIGEN && !(r.m < 0 && soort(g) === 'in') ? g : SPAAR;
+  }
 }
 function oudSparen(D, rs, spa) {
   // rekeningen die niet zijn geladen: alles eraf betekent dat het saldo nu nul is, dus terugrekenen kan
@@ -416,7 +437,7 @@ function oudSparen(D, rs, spa) {
 
 /* ---------- Terugblik, verwachting, sparen en controle ---------- */
 function komendeKeren(s, van, tot) { const l = []; for (let d = s.volg, k = 0; d <= tot && k < 60; k++, d = s.vier ? d + 28 : plusM(d, s.p)) if (d >= van) l.push(d); return l; }
-function maandBeeld(S, D, rs, jr, dag) {
+function maandBeeld(S, D, rs, jr, dag, vol) {
   // vergoedingen die zijn weggestreept gaan van inkomen en vaste lasten allebei af
   const verg = new Set(D.ink.filter(i => i.doel).flatMap(i => i.se.flatMap(s => s.r.map(t => t.id))));
   for (const p of [...D.per, ...D.na]) p.verg = 0;
@@ -428,24 +449,25 @@ function maandBeeld(S, D, rs, jr, dag) {
   }
   // de maand waarin we nu zitten
   const P = D.per[D.per.length - 1], T = dag > P.tot ? D.na.find(p => dag >= p.van && dag <= p.tot) || P : P, data = T === P;
-  const vol = D.per.filter(p => p.vol), g3 = vol.slice(-3), g6 = vol.slice(-6), v = D.per.find(p => p.mnd === T.mnd && p.jaar === T.jaar - 1 && p.van >= D.begin - 3);
-  const gem = f => g3.length ? Math.round(g3.reduce((a, p) => a + f(p), 0) / g3.length) : 0, mid = f => g6.length ? median(g6.map(f)) : 0;
+  const g3 = vol.slice(-3), g6 = vol.slice(-6), g12 = vol.slice(-12), n6 = D.van ? D.per.filter(p => p.vol && p.i >= D.vi).slice(-6) : g6, v = D.per.find(p => p.mnd === T.mnd && p.jaar === T.jaar - 1 && p.van >= D.begin - 3);
+  const gem = f => g3.length ? Math.round(g3.reduce((a, p) => a + f(p), 0) / g3.length) : 0, mid = (f, l = g6) => l.length ? median(l.map(f)) : 0;
+  const eenmZ = p => p.eenm + rs.reduce((a, r) => a + (r.pi === p.i && r.cat === EENM && S.weg[r.id] ? r.m : 0), 0); // zonder wat is weggevinkt
   let ink = T.ink - T.verg, vast = T.vast - T.verg;
   const tel = (s, f) => { const l = data ? komendeKeren(s, 0, T.tot) : komendeKeren(s, T.van, T.tot); l.forEach(() => f(s.bedrag)); };
   for (const x of D.vast) for (const s of x.act) tel(s, b => { vast += b; });
   for (const i of D.ink) for (const s of i.act) tel(s, b => { if (i.doel) vast -= b; else ink += b; });
-  const jrE = jr.length ? Math.round(jr.reduce((a, p) => a + p.eenm, 0) / jr.length) : 0;
+  const jrE = g12.length ? Math.round(g12.reduce((a, p) => a + eenmZ(p), 0) / g12.length) : 0, vE = v ? eenmZ(v) : null, mS = mid(p => p.spaar, n6);
   const cats = {}; for (const c of [...D.dag, OPEN]) cats[c] = gem(p => p.cats[c] || 0);
-  D.verw = rond({ T, data, ink, vast, dagGem: gem(p => p.dag), dag: Math.max(T.dag, gem(p => p.dag)), dagNu: T.dag, eenm: Math.max(T.eenm, v ? v.eenm : jrE), eenmVorig: v ? v.eenm : null, eenmNu: T.eenm, spaar: T.spaar > 0 ? Math.max(T.spaar, mid(p => p.spaar)) : mid(p => p.spaar) + Math.min(0, T.spaar), beleg: T.beleg > 0 ? Math.max(T.beleg, mid(p => p.beleg)) : mid(p => p.beleg) + Math.min(0, T.beleg), cats, vorig: v });
+  D.verw = rond({ T, data, ink, vast, dagGem: gem(p => p.dag), dag: Math.max(T.dag, gem(p => p.dag)), dagNu: T.dag, eenm: Math.max(T.eenm, v ? vE : jrE), eenmVorig: vE, eenmNu: T.eenm, spaarNu: !n6.length, spaar: T.spaar > 0 ? Math.max(T.spaar, mS) : mS + Math.min(0, T.spaar), beleg: T.beleg > 0 ? Math.max(T.beleg, mid(p => p.beleg)) : mid(p => p.beleg) + Math.min(0, T.beleg), cats, vorig: v });
   // grote kosten, drie maanden vooruit
-  const eindV = plusM(dag, 3); D.groot = [];
-  for (const x of D.vast) for (const s of x.act) if (s.p > 1) for (const d of komendeKeren(s, dag, eindV)) D.groot.push({ dn: d, naam: x.naam, key: x.key, m: s.bedrag, gok: s.gok });
-  for (const r of rs) if (r.cat === EENM && r.m < 0) { const d = plusM(r.dn, 12); if (d >= dag && d <= eindV) D.groot.push({ dn: d, naam: toon(r.n), id: r.id, m: -r.m, vorig: true, van: r.dn }); }
+  const eindV = plusM(dag, 3); D.groot = []; D.grootWeg = [];
+  for (const x of D.vast) for (const s of x.se) if (s.p > 1 && (!s.stop || s.weg)) for (const d of komendeKeren(s, dag, eindV)) (s.weg ? D.grootWeg : D.groot).push({ dn: d, naam: x.naam, key: x.key, w: s.id, m: s.bedrag, gok: s.gok });
+  for (const r of rs) if (r.cat === EENM && r.m < 0) { const d = plusM(r.dn, 12); if (d >= dag && d <= eindV) (S.weg[r.id] ? D.grootWeg : D.groot).push({ dn: d, naam: toon(r.n), id: r.id, w: r.id, m: -r.m, vorig: true, van: r.dn }); }
   D.groot.sort((a, b) => a.dn - b.dn); D.grootVol = D.begin <= plusM(dag, -12) + 3;
+  const spa = r => S.accounts[r.a]?.type === 'spaar';
   // saldo per rekening: klopt de ketting van saldo's?
-  D.saldo = {};
-  for (const [a, q] of Object.entries(S.accounts)) {
-    const l = rs.filter(r => r.a === a), met = l.filter(r => r.s0 !== undefined), o = D.saldo[a] = { n: l.length, soort: 'geen', gaten: [] };
+  const keten = l => {
+    const met = l.filter(r => r.s0 !== undefined), o = { n: l.length, soort: 'geen', gaten: [] };
     if (l.length && met.length === l.length) {
       const b = new Map(), z = (k, w, dn) => { const e = b.get(k) || { n: 0, dn }; e.n += w; e.dn = dn; b.set(k, e); };
       for (const r of l) { z(r.s0, 1, r.dn); z(r.s0 - r.m, -1, r.dn); }
@@ -455,12 +477,21 @@ function maandBeeld(S, D, rs, jr, dag) {
       else if (starts.length > Math.max(6, l.length * .1)) o.soort = 'onleesbaar';
       else { o.soort = 'gat'; o.eind = eindes[eindes.length - 1].k; o.start = starts[0].k; for (let i = 1; i < starts.length; i++) o.gaten.push({ na: eindes[i - 1].dn, voor: starts[i].dn, m: starts[i].k - eindes[i - 1].k }); }
     } else if (met.length) o.soort = 'deels';
+    return o;
+  };
+  D.saldo = {}; D.saldoOud = {};
+  for (const [a, q] of Object.entries(S.accounts)) {
+    const l = rs.filter(r => r.a === a), oud = keten(l), n = D.van ? l.filter(r => r.dn >= D.van) : l;
+    // met een startdatum telt alleen wat daarna komt; een rekening zonder nieuwe mutaties is rustig
+    const o = D.saldo[a] = !D.van ? oud : n.length ? keten(n) : { n: 0, soort: 'rust', gaten: [], eind: oud.eind }; if (D.van) D.saldoOud[a] = oud;
     if (o.eind === undefined && q.anker) o.eind = q.anker.c + l.filter(r => r.dn > dnr(q.anker.d)).reduce((s, r) => s + r.m, 0);
   }
-  const eig = rs.filter(r => r.cat === EIGEN && S.accounts[r.a]?.type !== 'spaar'); D.eigenRest = eig.reduce((s, r) => s + r.m, 0);
+  const inV = r => !D.van || r.dn >= D.van;
+  D.eigenRest = rs.reduce((s, r) => s + (r.cat === EIGEN && !spa(r) && inV(r) && !(r.mede && !inV(r.mede)) ? r.m : 0), 0);
   // spaarsaldo per periode, teruggerekend vanaf het laatste saldo
   D.spaarRek = Object.entries(S.accounts).filter(([, q]) => q.type === 'spaar').map(([a, q]) => ({ a, naam: q.naam, ...D.saldo[a] }));
   const ken = D.spaarRek.filter(x => x.eind !== undefined); D.spaarBekend = ken.length;
+  D.spaarStart = D.van && ken.length ? ken.reduce((s, x) => s + x.eind - rs.reduce((q, r) => q + (r.a === x.a && r.pi >= D.vi ? r.m : 0), 0), 0) : null;
   for (const p of D.per) {
     p.spaarSaldo = null; p.rente = 0; p.sIn = 0; p.sUit = 0;
     for (const r of rs) if (r.pi === p.i) {
@@ -474,11 +505,11 @@ function maandBeeld(S, D, rs, jr, dag) {
     p.spaarNieuw = p.spaarSaldo || 0; if (ken.length && D.oud.geldig) p.spaarSaldo = p.spaarNieuw + p.oud;
   }
   // inleg beleggen
-  const br = rs.filter(r => r.cat === BELEG && S.accounts[r.a]?.type !== 'spaar'), bg = new Map(); let c = 0;
+  const brA = rs.filter(r => r.cat === BELEG && !spa(r)), br = brA.filter(r => r.pi >= D.vi), bg = new Map(); let c = 0;
   for (const r of br) { if (!bg.has(r.key)) bg.set(r.key, { key: r.key, naam: toon(r.n), n: 0, inn: 0, uit: 0 }); const q = bg.get(r.key); q.n++; if (r.m < 0) q.inn -= r.m; else q.uit += r.m; }
   for (const p of D.per) { p.belIn = p.belUit = 0; } for (const r of br) { const p = D.per[r.pi]; if (r.m < 0) p.belIn -= r.m; else p.belUit += r.m; }
-  for (const p of D.per) { c += p.beleg; p.belCum = c; }
-  D.beleg = { n: br.length, wie: [...bg.values()].sort((x, y) => (y.inn - y.uit) - (x.inn - x.uit)), tot: c };
+  for (const p of D.per) { if (p.i >= D.vi) c += p.beleg; p.belCum = c; }
+  D.beleg = { n: br.length, ooit: brA.length, wie: [...bg.values()].sort((x, y) => (y.inn - y.uit) - (x.inn - x.uit)), tot: c };
 }
 
 /* ---------- Alles doorrekenen ---------- */
@@ -508,7 +539,7 @@ function reken(S, vandaag) {
     const kv = l.filter(r => r.cat === VAST), bekend = kv.length > 0, o = S.vast[key] || {};
     if (key.startsWith('T:') && !bekend) continue;
     const se = reeksen(l, bekend, o.p, eindVan, eind, begin); if (!se.length) continue;
-    for (const s of se) for (const r of s.r) if (!r.cat) r.cat = VAST;
+    for (const s of se) { for (const r of s.r) if (!r.cat) r.cat = VAST; s.id = s.r[s.r.length - 1].id; if (S.weg[s.id] && !s.stop) s.stop = s.weg = true; } // weggevinkt tot er een nieuwe afschrijving komt
     const act = se.filter(s => !s.stop), z = l[l.length - 1];
     D.vast.push({ key, naam: o.naam || toon(z.n), se, act, pm: act.reduce((a, s) => a + s.pm, 0), wens: o.p || 0, laatst: z.dn, p: (act[0] || se[0]).p, vier: (act[0] || se[0]).vier, gok: (act[0] || se[0]).gok });
   }
@@ -538,13 +569,16 @@ function reken(S, vandaag) {
     else if (l.length && !l.some(a => a.length > 1)) { D0.dag = Math.min(...l.map(a => ymd(a[0])[2])); D0.bron = 'salaris'; }
   }
   D.start = D0;
-  const grens = (y, m) => { const nom = mk(y, m, D0.dag); if (D0.bron !== 'salaris') return nom; const h = sal.find(r => r.dn >= nom - 5 && r.dn <= nom + 4 && r.m >= 30000); return h ? h.dn : nom; };
+  const wens = S.set.vanaf ? dnr(S.set.vanaf) : null; D.van = wens > begin && wens <= eind ? wens : null;
+  const grens = (y, m) => { const nom = mk(y, m, D0.dag); if (D.van && Math.abs(nom - D.van) <= 8) return D.van; if (D0.bron !== 'salaris') return nom; const h = sal.find(r => r.dn >= nom - 5 && r.dn <= nom + 4 && r.m >= 30000); return h ? h.dn : nom; };
   let [y, m] = ymd(begin); m -= 1; D.per = [];
   for (let i = 0; i < 1200; i++, m++) {
     const van = grens(y, m), tot = grens(y, m + 1) - 1; if (van > eind) break; if (tot < begin) continue;
     const mid = ymd(D0.dag > 15 ? mk(y, m + 1, 1) : mk(y, m, 1));
     D.per.push({ i: D.per.length, van, tot, jaar: mid[0], mnd: mid[1], vol: van >= begin - 3 && tot <= eind });
   }
+  D.vi = 0; if (D.van) { D.vi = D.per.findIndex(p => D.van <= p.tot); if (D.van > D.per[D.vi].van + 3) D.per[D.vi].vol = false; } // eerste maand die meetelt
+  const telt = p => p.i >= D.vi, basis = () => { const v = D.per.filter(p => p.vol), n = v.filter(telt); return n.length >= 3 ? n : v; };
   D.na = []; for (let k = 0; k < 16; k++, m++) { const mid = ymd(D0.dag > 15 ? mk(y, m + 1, 1) : mk(y, m, 1)); D.na.push({ van: grens(y, m), tot: grens(y, m + 1) - 1, jaar: mid[0], mnd: mid[1], ink: 0, vast: 0, dag: 0, eenm: 0, spaar: 0, beleg: 0 }); }
   let pi = 0; for (const r of rs) { while (pi < D.per.length - 1 && r.dn > D.per[pi].tot) pi++; r.pi = pi; }
   for (const p of D.per) Object.assign(p, { ink: 0, vast: 0, dag: 0, eenm: 0, spaar: 0, beleg: 0, spIn: 0, spUit: 0, cats: {} });
@@ -573,15 +607,15 @@ function reken(S, vandaag) {
   D.pm = D.vast.reduce((a, v) => a + v.pm, 0);
   // gewone maand: structureel, los van vandaag
   D.nettoPm = D.vast.reduce((a, v) => a + v.netto, 0); D.vrijPm = D.inkPm - D.nettoPm;
-  const jr = D.per.filter(p => p.vol).slice(-12), gem = f => jr.length ? Math.round(jr.reduce((a, p) => a + f(p), 0) / jr.length) : 0;
+  const jr = D.per.filter(p => p.vol && telt(p)).slice(-12), gem = f => jr.length ? Math.round(jr.reduce((a, p) => a + f(p), 0) / jr.length) : 0;
   const inReeks = new Set(D.ink.flatMap(v => v.se.flatMap(q => q.r.map(t => t.id)))), jrs = new Set(jr.map(p => p.i));
   D.gem = { n: jr.length, dag: gem(p => p.dag), eenm: gem(p => p.eenm), spaar: gem(p => p.spaar), cats: {}, losInk: jr.length ? Math.round(rs.reduce((a, r) => a + (r.s === 'in' && jrs.has(r.pi) && !inReeks.has(r.id) ? r.m : 0), 0) / jr.length) : 0 };
   for (const c of [...D.dag, OPEN]) D.gem.cats[c] = gem(p => p.cats[c] || 0);
-  maandBeeld(S, D, rs, jr, vandaag ?? eind);
+  maandBeeld(S, D, rs, jr, vandaag ?? eind, basis());
   // budgetten
-  const vol = D.per.filter(p => p.vol).slice(-3); D.volN = vol.length; D.voorstel = {};
+  const vol = basis().slice(-3); D.volN = vol.length; D.voorstel = {};
   for (const c of D.dag) D.voorstel[c] = vol.length ? Math.max(0, Math.ceil(vol.reduce((a, p) => a + (p.cats[c] || 0), 0) / vol.length / 1000) * 1000) : 0;
-  const vi = D.per.filter(p => p.vol).slice(-3); D.gemInk = vi.length ? vi.reduce((a, p) => a + p.ink, 0) / vi.length : 0;
+  const vi = basis().slice(-3); D.gemInk = vi.length ? vi.reduce((a, p) => a + p.ink, 0) / vi.length : 0;
   // controlelijst
   const g = new Map(); let bekendN = 0;
   for (const r of rs) if (!r.cat) { if (!g.has(r.key + (r.m > 0 ? '+' : '-'))) g.set(r.key + (r.m > 0 ? '+' : '-'), []); g.get(r.key + (r.m > 0 ? '+' : '-')).push(r); } else bekendN++;
@@ -597,7 +631,7 @@ function reken(S, vandaag) {
       if (van - g0 > 20) f.push(['begin', g0, van - 1]);
       for (let i = 1; i < q.dek.length; i++) f.push(['gat', dnr(q.dek[i - 1][1]) + 1, dnr(q.dek[i][0]) - 1]);
       if (g1 - tot > 14) f.push(['eind', tot + 1, g1]);
-      for (const x of f) { const sig = x[0] === 'eind' ? 'eind' : x[0] + x[1]; if (!(q.ok || []).includes(sig)) D.gaten.push({ a, naam: q.naam, van: x[1], tot: x[2], sig }); }
+      for (const x of f) { if (D.van) { if (x[2] < D.van || !D.saldo[a].n) continue; x[1] = Math.max(x[1], D.van); } const sig = x[0] === 'eind' ? 'eind' : x[0] + x[1]; if (!(q.ok || []).includes(sig)) D.gaten.push({ a, naam: q.naam, van: x[1], tot: x[2], sig }); }
     }
   }
   return D;
@@ -644,7 +678,7 @@ function voorbeeld(vandaag) {
   return { namen: { [G]: ['Gezamenlijk', 'betaal'], [A]: ['Privé 1', 'betaal'], [B]: ['Privé 2', 'betaal'], [X]: ['Sparen', 'spaar'] }, bestanden: Object.entries(rij).map(([r, l]) => [`${r}_${iso(begin)}_${iso(vandaag)}.csv`, [q(kop), ...l.map(v => q([iso(v[0]).replace(/-/g, ''), ...v.slice(1)]))].join('\r\n')]) };
 }
 /* ---------- Opslag (alleen op dit apparaat) ---------- */
-const VERSIE = '1.5';
+const VERSIE = '1.6';
 let S = leeg(), D = {}, echt = null; // echt = bewaarde gegevens tijdens het voorbeeld
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -691,10 +725,11 @@ function kolommen(P, f, kleur, cat, rek = '', oud = null) {
 }
 const controleBan = () => { const l = Object.entries(D.saldo).filter(([, o]) => o.soort === 'gat'); return l.length ? `<button class="ban" data-a="ga" data-v="inst"><span>Bij <b>${l.map(([a]) => esc(S.accounts[a].naam)).join(', ')}</b> lijken transacties te missen</span><b>Bekijken</b></button>` : ''; };
 function controle() {
-  const t = { geen: 'Nog geen saldo bekend. Laad het ING-bestand van deze rekening opnieuw.', deels: 'Van een deel is het saldo bekend. Laad ook je oudere bestanden opnieuw.', onleesbaar: 'De saldo\'s in dit bestand kan ik niet volgen, dus controleren lukt niet.' };
-  const r = D.eigenRest, inUit = D.rs.filter(x => S.accounts[x.a]?.type !== 'spaar').reduce((a, x) => a + x.m, 0);
-  return `<section class="k"><h2>Rekeningcontrole</h2><p class="sub klein" style="margin-bottom:6px">De app kijkt of het saldo van ING past bij alle geladen transacties.</p>${Object.entries(S.accounts).map(([a, q]) => { const o = D.saldo[a]; return `<div class="l"><span class="g"><b>${esc(q.naam)}</b><br><span class="sub klein">${t[o.soort] || (o.soort === 'goed' ? `Alles telt op: van ${eu2(o.start)} naar ${eu2(o.eind)}` : o.gaten.slice(0, 3).map(x => `Er mist ${eu2(x.m)} tussen ${datL(x.na)} en ${datL(x.voor)}`).join('<br>'))}</span></span><b class="${o.soort === 'goed' ? 'plus' : o.soort === 'gat' ? 'min' : 'sub'}">${o.soort === 'goed' ? 'Klopt' : o.soort === 'gat' ? 'Mist iets' : 'Onbekend'}</b></div>`; }).join('')}
-<button class="l" data-a="cel" data-c="${EIGEN}"><span class="g"><b>Eigen overboekingen</b><br><span class="sub klein">${Math.abs(r) < 5000 ? 'Vallen tegen elkaar weg, zoals het hoort.' : `Er blijft ${eu2(r)} over. ${r > 0 ? 'Er kwam geld binnen' : 'Er ging geld uit'} dat nu nergens meetelt. Tik om te kijken.`}</span></span><b class="${Math.abs(r) < 5000 ? 'plus' : 'min'}">${Math.abs(r) < 5000 ? 'Klopt' : 'Nakijken'}</b></button></section>`;
+  const oud = D.van && open.has('ctrl'), sal = oud ? D.saldoOud : D.saldo;
+  const t = { rust: `Geen mutaties sinds ${D.van ? datL(D.van) : ''}`, geen: 'Nog geen saldo bekend. Laad het ING-bestand van deze rekening opnieuw.', deels: 'Van een deel is het saldo bekend. Laad ook je oudere bestanden opnieuw.', onleesbaar: 'De saldo\'s in dit bestand kan ik niet volgen, dus controleren lukt niet.' };
+  const r = D.eigenRest, lijst = Object.entries(S.accounts).filter(([a, q]) => oud || !D.van || D.saldo[a].n || q.type === 'spaar');
+  return `<section class="k"><h2>Rekeningcontrole</h2><p class="sub klein" style="margin-bottom:6px">De app kijkt of het saldo van ING past bij ${D.van && !oud ? 'alle transacties vanaf ' + datL(D.van) : 'alle geladen transacties'}.</p>${lijst.map(([a, q]) => { const o = sal[a]; return `<div class="l"><span class="g"><b>${esc(q.naam)}</b><br><span class="sub klein">${t[o.soort] || (o.soort === 'goed' ? `Alles telt op: van ${eu2(o.start)} naar ${eu2(o.eind)}` : o.gaten.slice(0, 3).map(x => `Er mist ${eu2(x.m)} tussen ${datL(x.na)} en ${datL(x.voor)}`).join('<br>'))}</span></span><b class="${o.soort === 'goed' ? 'plus' : o.soort === 'gat' ? 'min' : 'sub'}">${o.soort === 'goed' ? 'Klopt' : o.soort === 'gat' ? 'Mist iets' : o.soort === 'rust' ? 'Rustig' : 'Onbekend'}</b></div>`; }).join('')}
+<button class="l" data-a="cel" data-c="${EIGEN}"${D.van ? ' data-p="n"' : ''}><span class="g"><b>Eigen overboekingen</b><br><span class="sub klein">${Math.abs(r) < 5000 ? 'Vallen tegen elkaar weg, zoals het hoort.' : `Er blijft ${eu2(r)} over. ${r > 0 ? 'Er kwam geld binnen' : 'Er ging geld uit'} dat nu nergens meetelt. Tik om te kijken.`}</span></span><b class="${Math.abs(r) < 5000 ? 'plus' : 'min'}">${Math.abs(r) < 5000 ? 'Klopt' : 'Nakijken'}</b></button>${D.van ? `<button class="kn" style="width:100%;margin-top:12px" data-a="alles" data-v="ctrl">${oud ? 'Oudere punten verbergen' : 'Oudere punten tonen'}</button>` : ''}</section>`;
 }
 function kleinKaart() {
   const k = S.set.klein, tot = k ? k.tot : kleinTot; if (!D.los.length) return '';
@@ -715,38 +750,39 @@ const SCHERM = {
     const slot = O.rest >= 0 ? `Niet besteed: <b>${eu0(O.rest)}</b>${v12 ? ' per maand' : ''}` : `Er ${v12 ? 'ging' : 'gaat'} <b>${eu0(-O.rest)}</b>${v12 ? ' per maand' : ''} meer uit dan er ${v12 ? 'binnenkwam' : 'binnenkomt'}`;
     const kl = (id, n, b, u, inh) => `<button class="l" data-a="alles" data-v="${id}" aria-expanded="${open.has(id)}"><span class="g">${n} <span class="sub">${open.has(id) ? '▴' : '▾'}</span>${u ? `<br><span class="sub klein">${u}</span>` : ''}</span><b>${b}</b></button>${open.has(id) ? `<div style="padding-left:20px;background:#F6F9F8;border-radius:10px;padding-right:10px">${inh}</div>` : ''}`;
     const cats = [...D.dag, OPEN].filter(c => O.cats[c]).sort((a, b) => O.cats[b] - O.cats[a]).map(c => regel(esc(c), eu0(O.cats[c]))).join('');
-    const eR = D.rs.filter(r => r.cat === EENM && (v12 ? r.pi >= O.van.i && r.pi <= O.tot.i : D.verw.vorig ? r.pi === D.verw.vorig.i : false)).sort((a, b) => a.m - b.m);
+    const eR = D.rs.filter(r => r.cat === EENM && (v12 ? r.pi >= O.van.i && r.pi <= O.tot.i : D.verw.vorig ? r.pi === D.verw.vorig.i && !S.weg[r.id] : false)).sort((a, b) => a.m - b.m);
     const lab = p => `${MND[ymd(p)[1]]} ${ymd(p)[0]}`; let gm = '';
     return kop('Overzicht', wie, '<button class="kn" data-a="laden">Bestand laden</button>') + installTip() + gaten() + controleBan() + `
-<div class="seg" role="group" aria-label="Weergave"><button data-a="kijk" data-v="terug" aria-pressed="${v12}"${D.terug ? '' : ' disabled'}>Afgelopen ${D.terug ? mv(D.terug.n, 'maand', 'maanden') : 'maanden'}</button><button data-a="kijk" data-v="verw" aria-pressed="${!v12}">Verwacht in ${mn}</button></div>
+<div class="seg" role="group" aria-label="Weergave"><button data-a="kijk" data-v="terug" aria-pressed="${v12}"${D.terug ? '' : ' disabled'}>Afgelopen ${D.terug ? mv(D.terug.n, 'maand', 'maanden') : 'maanden'}</button><button data-a="kijk" data-v="verw" aria-pressed="${!v12}">Verwacht in ${mn}</button></div>${D.van && !D.terug ? `<p class="sub klein">Het overzicht telt vanaf ${datL(D.van)}. De eerste volle maand is klaar op ${datL((D.per.find(p => p.i >= D.vi && p.van >= D.van - 3) || D.na[0]).tot)}. Tot die tijd zie je hier een verwachting.</p>` : ''}
 <section class="k" style="display:flex;flex-direction:column;gap:24px;padding:28px"><div class="tus" style="align-items:flex-end;flex-wrap:wrap"><div><div class="sub" style="font-weight:600">Te besteden ${v12 ? 'per maand' : 'in ' + mn}</div><div class="groot${O.vrij < 0 ? ' min' : ''}">${eu0(O.vrij)}</div><div style="margin-top:4px">${slot}</div></div>
 <div class="rij" style="gap:36px;text-align:right"><div><div class="sub klein">Inkomen</div><b style="font-size:24px">${eu0(O.ink)}</b></div><div><div class="sub klein">Vaste lasten</div><b style="font-size:24px">${eu0(O.vast)}</b></div></div></div>
 <div class="balk" role="img" aria-label="Verdeling van het inkomen">${bl.filter(b => b[1] > 0).map(b => `<i style="flex:${b[1]};background:${b[2]}"></i>`).join('')}</div><div class="leg">${bl.map((b, i) => `<div><i style="background:${b[2]}"></i><span>${i === 4 && b[1] < 0 ? 'Meer uitgegeven' : i === 1 && b[1] < 0 ? 'Van spaargeld gehaald' : i === 2 && b[1] < 0 ? 'Uit beleggingen gehaald' : b[0]}<br><b class="${i === 4 && b[1] < 0 ? 'min' : ''}">${eu0(Math.abs(b[1]))}</b></span></div>`).join('')}</div></section>
-<div class="g2" style="align-items:start"><section class="k"><h2>Waar het heen ${v12 ? 'ging' : 'gaat'}</h2>${regel('<b>Inkomen</b>', eu0(O.ink), v12 ? 'alles wat binnenkwam, ook vakantiegeld' : 'vast inkomen en wat al binnen is')}${regel('Vaste lasten', eu0(O.vast), v12 ? '' : `wat er in ${mn} echt wordt afgeschreven`)}<button class="l" data-a="ga" data-v="spaar"><span class="g">${O.spaar < 0 ? 'Van spaargeld gehaald' : 'Sparen'}${v12 ? '' : '<br><span class="sub klein">zoals in een gewone maand</span>'}</span><b>${eu0(Math.abs(O.spaar))}</b></button><button class="l" data-a="ga" data-v="beleg"><span class="g">${O.beleg < 0 ? 'Uit beleggingen gehaald' : 'Beleggen'}${v12 ? '' : '<br><span class="sub klein">zoals in een gewone maand</span>'}</span><b>${eu0(Math.abs(O.beleg))}</b></button>
-${kl('ovr', 'Overige uitgaven', eu0(O.over), '', kl('dag', 'Dagelijkse uitgaven', eu0(O.dag), v12 ? '' : D.verw.dagNu > D.verw.dagGem ? 'nu al uitgegeven' : 'gemiddelde van de laatste 3 maanden', cats) + kl('een', 'Eenmalige uitgaven', eu0(O.eenm), v12 ? 'alles samen, verdeeld per maand' : D.verw.eenmNu >= (D.verw.eenmVorig ?? 0) && D.verw.eenmNu ? 'nu al uitgegeven' : D.verw.vorig ? `zoveel was het in ${mn} vorig jaar` : 'jaargemiddelde, want vorig jaar is niet geladen', lijstje('eenO', eR, 8, txRij, 'Geen.')))}
+<div class="g2" style="align-items:start"><section class="k"><h2>Waar het heen ${v12 ? 'ging' : 'gaat'}</h2>${regel('<b>Inkomen</b>', eu0(O.ink), v12 ? 'alles wat binnenkwam, ook vakantiegeld' : 'vast inkomen en wat al binnen is')}${regel('Vaste lasten', eu0(O.vast), v12 ? '' : `wat er in ${mn} echt wordt afgeschreven`)}<button class="l" data-a="ga" data-v="spaar"><span class="g">${O.spaar < 0 ? 'Van spaargeld gehaald' : 'Sparen'}${v12 ? '' : `<br><span class="sub klein">${D.verw.spaarNu ? 'wat er deze maand al is gespaard' : 'zoals in een gewone maand'}</span>`}</span><b>${eu0(Math.abs(O.spaar))}</b></button><button class="l" data-a="ga" data-v="beleg"><span class="g">${O.beleg < 0 ? 'Uit beleggingen gehaald' : 'Beleggen'}${v12 ? '' : '<br><span class="sub klein">zoals in een gewone maand</span>'}</span><b>${eu0(Math.abs(O.beleg))}</b></button>
+${kl('ovr', 'Overige uitgaven', eu0(O.over), '', kl('dag', 'Dagelijkse uitgaven', eu0(O.dag), v12 ? '' : D.verw.dagNu > D.verw.dagGem ? 'nu al uitgegeven' : 'gemiddelde van de laatste 3 maanden', cats) + kl('een', 'Eenmalige uitgaven', eu0(O.eenm), v12 ? 'alles samen, verdeeld per maand' : D.verw.eenmNu >= (D.verw.eenmVorig ?? 0) && D.verw.eenmNu ? 'nu al uitgegeven' : D.verw.vorig ? `zoveel was het in ${mn} vorig jaar` : 'gemiddelde per maand, want vorig jaar is niet geladen', lijstje('eenO', eR, 8, txRij, 'Geen.')))}
 <div class="tus" style="padding-top:14px;border-top:2px solid var(--ink)"><b>${O.rest < 0 ? `Meer uitgegeven dan er ${v12 ? 'binnenkwam' : 'binnenkomt'}` : 'Niet besteed'}</b><b class="${O.rest < 0 ? 'min' : 'plus'}">${eu0(Math.abs(O.rest))}</b></div></section>
-<section class="k"><h2>Grote kosten, komende 3 maanden</h2><p class="sub klein">Jaar- en kwartaalkosten, en wat je vorig jaar in deze maanden eenmalig uitgaf.</p>${lijstje('groot', D.groot, 9, k => { const l = lab(k.dn), h = l !== gm ? `<h3 class="sub" style="padding-top:14px">${l}</h3>` : ''; gm = l; return h + `<button class="l" data-a="${k.vorig ? 'tx' : 'vast'}" data-v="${esc(k.vorig ? k.id : k.key)}"><span class="g">${esc(k.naam)}<br><span class="sub klein">${k.vorig ? 'vorig jaar eenmalig, op ' + dat(k.van) : 'verwacht rond ' + dat(k.dn) + (k.gok ? ' (aanname)' : '')}</span></span><b class="${k.vorig ? 'sub' : ''}">${eu0(k.m)}</b></button>`; }, 'Niets gevonden.')}${D.grootVol ? '' : '<p class="sub klein" style="padding-top:12px">Je gegevens gaan nog geen vol jaar terug, dus dit is niet compleet.</p>'}</section></div>
+<section class="k"><h2>Grote kosten, komende 3 maanden</h2><p class="sub klein">Jaar- en kwartaalkosten, en wat je vorig jaar in deze maanden eenmalig uitgaf. Vink weg wat niet terugkomt.</p>${lijstje('groot', D.groot, 9, k => { const l = lab(k.dn), h = l !== gm ? `<h3 class="sub" style="padding-top:14px">${l}</h3>` : ''; gm = l; return h + `<div class="wv"><button class="vk" data-a="weg" data-v="${esc(k.w)}" aria-label="${esc(k.naam)} komt niet terug"><i></i></button><button class="l" data-a="${k.vorig ? 'tx' : 'vast'}" data-v="${esc(k.vorig ? k.id : k.key)}"><span class="g">${esc(k.naam)}<br><span class="sub klein">${k.vorig ? 'vorig jaar eenmalig, op ' + dat(k.van) : 'verwacht rond ' + dat(k.dn) + (k.gok ? ' (aanname)' : '')}</span></span><b class="${k.vorig ? 'sub' : ''}">${eu0(k.m)}</b></button></div>`; }, 'Niets gevonden.')}${D.grootWeg.length ? `<button class="kn" style="width:100%;margin-top:12px" data-a="alles" data-v="gweg" aria-expanded="${open.has('gweg')}">${open.has('gweg') ? 'Weggevinkte kosten verbergen' : `Weggevinkt (${D.grootWeg.length})`}</button>${open.has('gweg') ? D.grootWeg.map(k => `<div class="wv"><button class="vk aan" data-a="weg" data-v="${esc(k.w)}" aria-label="${esc(k.naam)} terugzetten"><i></i></button><div class="l sub"><span class="g">${esc(k.naam)}<br><span class="klein">${k.vorig ? 'eenmalig op ' + datL(k.van) : 'was verwacht rond ' + dat(k.dn)}</span></span><b>${eu0(k.m)}</b></div></div>`).join('') : ''}` : ''}${D.grootVol ? '' : '<p class="sub klein" style="padding-top:12px">Je gegevens gaan nog geen vol jaar terug, dus dit is niet compleet.</p>'}</section></div>
 <div class="g2" style="align-items:start"><section class="k"><div class="tus"><h2>Vast inkomen nu</h2><b>${eu0(D.inkPm)}</b></div>${lijstje('oi', ink, 6, i => `<button class="l" data-a="ink" data-v="${esc(i.key)}"><span class="g">${esc(i.naam)}</span><b>${eu0(i.pm)}</b></button>`, 'Nog niet gevonden. Voeg het toe bij Vaste lasten.')}</section>
 <section class="k"><div class="tus"><h2>Vaste lasten nu</h2><b>${eu0(D.nettoPm)}</b></div>${lijstje('ov', [...act].sort((a, b) => b.netto - a.netto), 6, x => `<button class="l" data-a="vast" data-v="${esc(x.key)}"><span class="g">${esc(x.naam)}${x.verg.length ? '<br><span class="sub klein">na vergoeding</span>' : ''}</span><b>${eu0(x.netto)}</b></button>`, 'Nog niet gevonden.')}</section></div>
 ${D.open.length ? `<button class="ban" data-a="ga" data-v="lijst"><span><b>${mv(D.open.length, 'naam', 'namen')}</b> herken ik nog niet</span><b>Nu indelen</b></button>` : ''}`;
   },
   spaar() {
-    const Q = D.per.filter(p => !(p.i === 0 && !p.vol && D.per.length > 2)), P = Q.slice(-13), L = D.per[D.per.length - 1], ken = D.spaarBekend > 0, met = Q.filter(p => p.spaarSaldo !== null);
-    const heb = D.spaarRek.length > 0, O = D.oud, los = D.spaarOpen.slice().reverse(), kies = Object.entries(S.accounts); let c = 0; const cum = new Map(Q.map(p => [p.i, c += p.sNet + p.rente])), w = p => ken ? p.spaarSaldo : cum.get(p.i), rs = [...Q].reverse(), j = Q.filter(p => p.vol).slice(-12);
-    const nu = ken ? L.spaarSaldo : cum.get(L.i), e = ken ? met[0] : null, gr = e && met.length > 1 ? nu - (met.length > 12 ? met[met.length - 13] : e).spaarSaldo : null, zonder = D.spaarRek.filter(x => x.eind === undefined);
+    const Q = D.per.filter(p => p.i >= D.vi && !(p.i === 0 && !p.vol && D.per.length > 2)), P = Q.slice(-13), L = D.per[D.per.length - 1], ken = D.spaarBekend > 0, met = Q.filter(p => p.spaarSaldo !== null);
+    const heb = D.spaarRek.length > 0, O = D.oud, los = D.spaarOpen.filter(r => r.pi >= D.vi).reverse(), kies = Object.entries(S.accounts); let c = 0; const cum = new Map(Q.map(p => [p.i, c += p.sNet + p.rente])), w = p => ken ? p.spaarSaldo : cum.get(p.i), rs = [...Q].reverse(), j = Q.filter(p => p.vol).slice(-12);
+    const nu = ken ? L.spaarSaldo : cum.get(L.i), e = ken ? met[0] : null, sd = D.spaarStart !== null && met.length <= 12, gr = sd ? nu - D.spaarStart : e && met.length > 1 ? nu - (met.length > 12 ? met[met.length - 13] : e).spaarSaldo : null, zonder = D.spaarRek.filter(x => x.eind === undefined);
     return kop('Sparen', ken ? 'De groei van jullie spaarrekeningen' : 'Wat er vanaf jullie betaalrekeningen is gespaard', laadKnop) + `
 ${zonder.length || !D.spaarRek.length ? `<div class="ban"><span>${D.spaarRek.length ? `<b>Van ${esc(zonder.map(x => x.naam).join(' en '))} ken ik het saldo nog niet.</b> Laad het ING-bestand opnieuw, of vul het saldo zelf in.` : '<b>Er is nog geen spaarrekening geladen.</b> Je ziet nu alleen de overboekingen vanaf je betaalrekeningen. Staat hij er wel tussen? Wijs hem dan aan.'}</span>${heb ? '' : `<span class="rij">${kies.map(([a, r]) => `<button class="kn" data-a="isspaar" data-v="${a}">${esc(r.naam)}</button>`).join('')}</span>`}${zonder.length ? `<button class="kn" data-a="rek" data-v="${zonder[0].a}">Saldo invullen</button>` : ''}</div>` : ''}
-<div class="g3"><div class="k stat"><span class="sub klein">${ken ? 'Spaarsaldo nu' : 'Gespaard sinds ' + MND[Q[0].mnd] + ' ' + Q[0].jaar}</span><b>${eu0(nu || 0)}</b></div><div class="k stat"><span class="sub klein">${gr === null ? 'Ingelegd deze maand' : met.length > 12 ? 'Gegroeid in 12 maanden' : 'Gegroeid sinds ' + MND[e.mnd]}</span><b class="${(gr ?? L.sNet) < 0 ? 'min' : 'plus'}">${ver(gr ?? L.sNet)}</b></div><div class="k stat"><span class="sub klein">Gemiddeld gespaard per maand</span><b>${j.length ? eu0(j.reduce((a, p) => a + p.sNet, 0) / j.length) : '–'}</b></div></div>
-<section class="k"><h2 style="margin-bottom:14px">${ken ? 'Saldo aan het eind van elke maand' : 'Opgeteld gespaard'}</h2>${kolommen(P, w, 'var(--blauw)', heb ? '' : SPAAR, heb ? 'spaar' : '', ken && O.geldig ? p => p.oud : null)}${ken && O.geldig ? `<div class="leg" style="justify-content:flex-start;margin-top:14px"><div><i style="background:var(--blauw)"></i><span>Huidige spaarrekeningen</span></div><div><i style="background:#A9C3E0"></i><span>Oude spaarrekeningen, teruggerekend</span></div></div>` : ''}</section>
-${heb ? `<section class="k"><div class="tus" style="align-items:center;flex-wrap:wrap"><h2>Oude spaarrekeningen</h2><button class="kn" data-a="oud">Overboeking aanwijzen</button></div>${O.geldig ? `<p style="margin-top:6px">Hier stond aan het begin ongeveer <b>${eu0(O.start)}</b>. Later is <b>${eu0(O.verhuisd)}</b> verhuisd naar jullie huidige spaarrekening. Dat telt niet als nieuw gespaard.</p>` : O.rijen.length ? '<p class="sub" style="margin-top:6px">Ik kan het oude saldo nog niet terugrekenen: er ging meer geld naartoe dan er terugkwam. Wijs aan welke bedragen van een oude spaarrekening kwamen.</p>' : '<p class="sub" style="margin-top:6px">Kwam er geld van een opgezegde spaarrekening? Wijs die overboeking aan. Dan telt hij niet als nieuw gespaard.</p>'}${lijstje('oudl', [...O.rijen].reverse(), 5, txRij)}</section>` : ''}
+<div class="g3"><div class="k stat"><span class="sub klein">${ken ? 'Spaarsaldo nu' : 'Gespaard sinds ' + MND[Q[0].mnd] + ' ' + Q[0].jaar}</span><b>${eu0(nu || 0)}</b></div><div class="k stat"><span class="sub klein">${gr === null ? 'Ingelegd deze maand' : sd ? 'Gegroeid sinds ' + dat(D.van) : met.length > 12 ? 'Gegroeid in 12 maanden' : 'Gegroeid sinds ' + MND[e.mnd]}</span><b class="${(gr ?? L.sNet) < 0 ? 'min' : 'plus'}">${ver(gr ?? L.sNet)}</b></div><div class="k stat"><span class="sub klein">Gemiddeld gespaard per maand</span><b>${j.length ? eu0(j.reduce((a, p) => a + p.sNet, 0) / j.length) : '–'}</b></div></div>
+<section class="k"><h2 style="margin-bottom:14px">${ken ? 'Saldo aan het eind van elke maand' : 'Opgeteld gespaard'}</h2>${kolommen(P, w, 'var(--blauw)', heb ? '' : SPAAR, heb ? 'spaar' : '', ken && O.geldig && !D.van ? p => p.oud : null)}${ken && O.geldig && !D.van ? `<div class="leg" style="justify-content:flex-start;margin-top:14px"><div><i style="background:var(--blauw)"></i><span>Huidige spaarrekeningen</span></div><div><i style="background:#A9C3E0"></i><span>Oude spaarrekeningen, teruggerekend</span></div></div>` : ''}</section>
+${heb && !D.van ? `<section class="k"><div class="tus" style="align-items:center;flex-wrap:wrap"><h2>Oude spaarrekeningen</h2><button class="kn" data-a="oud">Overboeking aanwijzen</button></div>${O.geldig ? `<p style="margin-top:6px">Hier stond aan het begin ongeveer <b>${eu0(O.start)}</b>. Later is <b>${eu0(O.verhuisd)}</b> verhuisd naar jullie huidige spaarrekening. Dat telt niet als nieuw gespaard.</p>` : O.rijen.length ? '<p class="sub" style="margin-top:6px">Ik kan het oude saldo nog niet terugrekenen: er ging meer geld naartoe dan er terugkwam. Wijs aan welke bedragen van een oude spaarrekening kwamen.</p>' : '<p class="sub" style="margin-top:6px">Kwam er geld van een opgezegde spaarrekening? Wijs die overboeking aan. Dan telt hij niet als nieuw gespaard.</p>'}${lijstje('oudl', [...O.rijen].reverse(), 5, txRij)}</section>` : ''}
 ${D.spaarRek.length > 1 ? `<section class="k"><h2>Per rekening</h2>${D.spaarRek.map(x => `<button class="l" data-a="rek" data-v="${x.a}"><span class="g">${esc(x.naam)}</span><b>${x.eind === undefined ? 'onbekend' : eu0(x.eind)}</b></button>`).join('')}</section>` : ''}
 <section class="k schuif" style="padding:10px 24px"><table><thead><tr><th scope="col">Maand</th><th scope="col">Naar sparen</th><th scope="col">Van sparen</th><th scope="col">Verschil</th>${ken ? '<th scope="col">Rente</th><th scope="col">Saldo</th>' : ''}</tr></thead><tbody>${rs.slice(0, open.has('sp') ? 999 : 13).map(p => `<tr><th scope="row"><button class="kaal" data-a="cel" data-c="${heb ? '' : SPAAR}" data-r="${heb ? 'spaar' : ''}" data-p="${p.i}">${MND[p.mnd]} ${p.jaar}</button></th><td>${p.sIn ? eu0(p.sIn) : '–'}</td><td>${p.sUit ? eu0(p.sUit) : '–'}</td><td><b class="${p.sNet < 0 ? 'min' : ''}">${p.sNet ? eu0(p.sNet) : '–'}</b></td>${ken ? `<td>${p.rente ? eu0(p.rente) : '–'}</td><td><b>${p.spaarSaldo === null ? '–' : eu0(p.spaarSaldo)}</b></td>` : ''}</tr>`).join('')}</tbody></table>${rs.length > 13 ? `<button class="kn" style="width:100%;margin:12px 0" data-a="alles" data-v="sp">${open.has('sp') ? 'Minder tonen' : `Alles tonen (${rs.length})`}</button>` : ''}</section>
 ${los.length ? `<section class="k"><h2>Zonder tegenrekening (${los.length})</h2><p class="sub klein">Deze stortingen en opnames staan in je spaarbestand, maar ik vind ze niet terug op een betaalrekening. Meestal kwamen ze van een rekening die niet is geladen. Ze tellen hier gewoon mee.</p>${lijstje('los', los, 6, txRij)}</section>` : ''}
-<p class="sub klein">Tik op een maand om de overboekingen te zien. Staat er iets bij dat geen sparen is, tik het aan en kies de juiste categorie.${ken ? ' Geld dat van een oude naar een huidige spaarrekening verhuisde, staat niet bij Naar en Van sparen.' : ''}</p>`;
+<p class="sub klein">Tik op een maand om de overboekingen te zien. Staat er iets bij dat geen sparen is, tik het aan en kies de juiste categorie.${D.van ? ` Het overzicht telt vanaf ${datL(D.van)}.` : ken ? ' Geld dat van een oude naar een huidige spaarrekening verhuisde, staat niet bij Naar en Van sparen.' : ''}</p>`;
   },
   beleg() {
-    const B = D.beleg, Q = D.per, P = Q.filter(p => !(p.i === 0 && !p.vol && Q.length > 2)).slice(-13), j = Q.filter(p => p.vol).slice(-12), J = Q[Q.length - 1].jaar, e = Q.find(p => p.belIn || p.belUit);
+    const B = D.beleg, Q = D.per.filter(p => p.i >= D.vi), P = Q.filter(p => !(p.i === 0 && !p.vol && Q.length > 2)).slice(-13), j = Q.filter(p => p.vol).slice(-12), J = Q[Q.length - 1].jaar, e = Q.find(p => p.belIn || p.belUit);
     const kn = '<button class="kn" data-a="belnieuw">Aanbieder toevoegen</button>';
+    if (!B.n && B.ooit) return kop('Beleggen', 'Jullie inleg per maand', kn) + `<section class="k leeg"><h2>Nog geen inleg sinds ${datL(D.van)}</h2><p class="sub">Zodra er een overboeking naar beleggen in je bestand staat, zie je hem hier.</p></section>`;
     if (!B.n) return kop('Beleggen', 'Jullie inleg per maand') + `<section class="k leeg"><h2>Nog geen beleggingen gevonden</h2><p class="sub">Wijs aan welke overboekingen naar beleggen gaan.<br>De app herkent ze daarna vanzelf.</p>${kn}</section>`;
     const rs = Q.filter(p => p.i >= e.i).reverse();
     return kop('Beleggen', 'Jullie inleg, zonder koerswinst of verlies', kn) + `
@@ -765,7 +801,7 @@ ${los.length ? `<section class="k"><h2>Zonder tegenrekening (${los.length})</h2>
     const bl = [['Vaste lasten', vast, 'var(--ink)', VAST], ['Dagelijkse uitgaven', P.dag, 'var(--mid)', ''], ['Eenmalige uitgaven', P.eenm, 'var(--oranje)', EENM], ['Sparen', P.spaar, 'var(--blauw)', SPAAR], ['Beleggen', P.beleg, 'var(--paars)', BELEG], [vrij < 0 ? 'Meer uitgegeven' : loopt ? 'Nog vrij' : 'Niet besteed', Math.abs(vrij), 'var(--licht)', null]];
     const naam = MND[P.mnd] + (P.jaar !== D.per[L].jaar ? ' ' + P.jaar : '');
     const woord = a => a.soort === 'nieuw' ? 'is nieuw' + (a.sinds && a.sinds < P.van ? ` (sinds ${MND[ymd(a.sinds)[1]].slice(0, 3)})` : '') : a.soort === 'gestopt' ? 'is gestopt' : 'is ' + a.soort;
-    return kop(nu ? 'Deze maand' : naam[0].toUpperCase() + naam.slice(1), perN(P) + (nu ? `, bijgewerkt t/m ${dat(D.eind)}` : ''), nav) + gaten() + `
+    return kop(nu ? 'Deze maand' : naam[0].toUpperCase() + naam.slice(1), perN(P) + (nu ? `, bijgewerkt t/m ${dat(D.eind)}` : ''), nav) + gaten() + (i < D.vi ? `<p class="sub klein">Deze maand is van voor ${datL(D.van)} en telt niet mee in het overzicht.</p>` : '') + `
 <section class="k" style="display:flex;flex-direction:column;gap:24px;padding:28px"><div class="tus" style="align-items:flex-end;flex-wrap:wrap"><div><div class="sub" style="font-weight:600">${vrij < 0 ? 'Meer uitgegeven dan er binnenkwam' : loopt ? 'Nog vrij te besteden' : 'Niet besteed'}</div><div class="groot${vrij < 0 ? ' min' : ''}">${eu0(Math.abs(vrij))}</div><div style="margin-top:4px">${zin}</div></div>
 <div class="rij" style="gap:36px;text-align:right"><div><div class="sub klein">Inkomsten</div><b style="font-size:24px">${eu0(P.ink)}</b></div><div><div class="sub klein">Uitgegeven</div><b style="font-size:24px">${eu0(P.uit)}</b></div></div></div>
 <div class="balk" role="img" aria-label="Verdeling van de inkomsten">${bl.filter((b, i) => b[1] > 0 && (i < 5 || vrij > 0)).map(b => `<i style="flex:${b[1]};background:${b[2]}"></i>`).join('')}</div>
@@ -817,15 +853,16 @@ ${rij.map(r => { const f = r.b ? r.u / r.b : r.u > 0 && !r.o ? 1 : 0, w = r.b &&
 <section class="k"><div class="rij" style="gap:22px;font-size:15px;margin-bottom:14px"><h2 style="margin-right:auto">Inkomsten en uitgaven</h2><span><i class="stip" style="background:var(--licht);margin:0 8px 0 0"></i>Inkomsten</span><span><i class="stip" style="background:var(--groen);margin:0 8px 0 0"></i>Uitgaven</span></div>
 <div class="staven" role="img" aria-label="Inkomsten en uitgaven per maand">${P.map((p, m) => `<div><div class="s"><i style="height:${p ? h(p.ink) : 0}px;background:var(--licht)"></i><i style="height:${p ? h(p.uit) : 0}px;background:var(--groen)"></i></div>${k3(m)}</div>`).join('')}</div></section>
 <section class="k schuif" style="padding:10px 20px"><table class="jr"><thead><tr><th scope="col">In euro</th>${P.map((p, m) => `<th scope="col">${k3(m)}</th>`).join('')}<th scope="col">Totaal</th></tr></thead><tbody>${rs.map(c => `<tr><th scope="row"><button class="kaal" data-a="cel" data-c="${esc(c)}" data-j="${j}">${esc(c)}</button></th>${P.map(p => `<td>${p ? `<button class="kaal" data-a="cel" data-c="${esc(c)}" data-p="${p.i}" aria-label="${esc(c)} ${MND[p.mnd]} bekijken">${n0(p.cats[c])}</button>` : ''}</td>`).join('')}<td><b>${n0(som(p => p.cats[c] || 0))}</b></td></tr>`).join('')}</tbody><tfoot>${r('Uitgaven', p => p.uit)}${r('Inkomsten', p => p.ink, 's')}${r('Gespaard', p => p.spaar, 's')}${D.beleg.n ? r('Belegd', p => p.beleg, 's') : ''}${r('Niet besteed', p => p.ink - p.uit - p.spaar - p.beleg, 's')}</tfoot></table></section>
-<p class="sub klein">Tik op een bedrag om de transacties te zien.${half.length ? ` Niet compleet: ${half.map(p => MND[p.mnd]).join(' en ')}.` : ''}${D.start.dag > 15 ? ` Een maand loopt hier van salaris tot salaris, dus januari begint eind december.` : ''}</p>`;
+<p class="sub klein">Tik op een bedrag om de transacties te zien.${half.length ? ` Niet compleet: ${half.map(p => MND[p.mnd]).join(' en ')}.` : ''}${D.start.dag > 15 ? ` Een maand loopt hier van salaris tot salaris, dus januari begint eind december.` : ''}${P.some(p => p && p.i < D.vi) ? ` Maanden van voor ${datL(D.van)} tellen niet mee in het overzicht.` : ''}</p>`;
   },
   tx() {
     const opt = [VAST, ...D.dag, EENM, SAL, INK, SPAAR, BELEG, EIGEN, OPEN, ...(D.gokN ? [GOK] : [])];
-    return kop('Transacties', 'Zoek een betaling of pas de categorie aan', laadKnop) + `<section class="k"><div class="veld"><label>Zoeken<input type="search" id="zq" value="${esc(zoek.q)}" placeholder="Naam, omschrijving of bedrag" autocomplete="off"></label><label>Categorie<select id="zc"><option value="">Alle</option>${opt.map(c => `<option${zoek.cat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label><label>Periode<select id="zp"><option value="">Alles</option>${[...new Set(D.per.map(p => p.jaar))].reverse().map(j => `<option value="j${j}"${zoek.jaar == j ? ' selected' : ''}>Heel ${j}</option>`).join('')}${[...D.per].reverse().map(p => `<option value="${p.i}"${zoek.per === p.i ? ' selected' : ''}>${MND[p.mnd]} ${p.jaar}</option>`).join('')}</select></label><label>Rekening<select id="zr"><option value="">Alle</option>${Object.values(S.accounts).some(r => r.type === 'spaar') ? `<option value="spaar"${zoek.rek === 'spaar' ? ' selected' : ''}>Alle spaarrekeningen</option>` : ''}${Object.entries(S.accounts).map(([a, r]) => `<option value="${a}"${zoek.rek === a ? ' selected' : ''}>${esc(r.naam)}</option>`).join('')}</select></label></div></section><section class="k" id="txl">${txLijst()}</section>`;
+    return kop('Transacties', 'Zoek een betaling of pas de categorie aan', laadKnop) + `<section class="k"><div class="veld"><label>Zoeken<input type="search" id="zq" value="${esc(zoek.q)}" placeholder="Naam, omschrijving of bedrag" autocomplete="off"></label><label>Categorie<select id="zc"><option value="">Alle</option>${opt.map(c => `<option${zoek.cat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label><label>Periode<select id="zp"><option value="">Alles</option>${D.van ? `<option value="n"${zoek.per === 'n' ? ' selected' : ''}>Vanaf ${datL(D.van)}</option>` : ''}${[...new Set(D.per.map(p => p.jaar))].reverse().map(j => `<option value="j${j}"${zoek.jaar == j ? ' selected' : ''}>Heel ${j}</option>`).join('')}${[...D.per].reverse().map(p => `<option value="${p.i}"${zoek.per === p.i ? ' selected' : ''}>${MND[p.mnd]} ${p.jaar}</option>`).join('')}</select></label><label>Rekening<select id="zr"><option value="">Alle</option>${Object.values(S.accounts).some(r => r.type === 'spaar') ? `<option value="spaar"${zoek.rek === 'spaar' ? ' selected' : ''}>Alle spaarrekeningen</option>` : ''}${Object.entries(S.accounts).map(([a, r]) => `<option value="${a}"${zoek.rek === a ? ' selected' : ''}>${esc(r.naam)}</option>`).join('')}</select></label></div></section><section class="k" id="txl">${txLijst()}</section>`;
   },
   inst() {
     const R = Object.entries(S.rules);
     return kop('Instellingen', 'Versie ' + VERSIE) + (D.leeg ? '' : `<section class="k"><h2>Rekeningen</h2>${Object.entries(S.accounts).map(([a, r]) => `<button class="l" data-a="rek" data-v="${a}"><span class="g"><b>${esc(r.naam)}</b><br><span class="sub klein">${a} · ${r.type === 'spaar' ? 'spaarrekening' : 'betaalrekening'}${r.dek?.length ? ` · ${datL(dnr(r.dek[0][0]))} t/m ${datL(dnr(r.dek.slice(-1)[0][1]))}` : ''}</span></span><b>Aanpassen</b></button>`).join('')}</section>
+<section class="k"><h2>Overzicht telt vanaf</h2><p class="sub klein" style="margin:4px 0 12px">Oudere maanden tellen dan niet mee in gemiddelden, sparen en beleggen. De app gebruikt ze nog wel om vaste lasten en jaarkosten te herkennen.</p><div class="rij"><input type="date" id="ivan" aria-label="Overzicht telt vanaf" style="width:auto;margin:0" min="${iso(D.begin)}" max="${iso(D.eind)}" value="${S.set.vanaf || ''}"><button class="kn p" data-a="vanaf">Instellen</button>${S.set.vanaf ? '<button class="kn" data-a="vanafuit">Alles meetellen</button>' : ''}</div></section>
 ${controle()}
 <section class="k"><div class="veld"><label>Begin van de maand<select id="istart"><option value="auto">Automatisch${S.set.start === 'auto' ? ` (nu rond de ${D.start.dag}e)` : ', op salarisdag'}</option>${Array.from({ length: 28 }, (_, i) => `<option value="${i + 1}"${+S.set.start === i + 1 ? ' selected' : ''}>Dag ${i + 1}</option>`).join('')}</select></label><label>Eenmalig vanaf (euro)<input type="number" id="igrens" min="50" step="10" inputmode="numeric" value="${S.set.grens / 100}"></label></div><p class="sub klein" style="margin-top:10px">Een losse uitgave boven dit bedrag telt als eenmalig, behalve boodschappen.</p></section>`) + `
 <section class="k"><h2>Back-up</h2><p class="sub" style="margin:4px 0 14px">${S.lastBackup ? 'Laatste back-up: ' + datL(dnr(S.lastBackup.slice(0, 10))) : 'Nog geen back-up gemaakt'}. Je gegevens staan alleen op dit apparaat.</p><div class="rij"><button class="kn p" data-a="backup"${D.leeg || echt ? ' disabled' : ''}>Back-up maken</button><button class="kn" data-a="terug"${echt ? ' disabled' : ''}>Back-up terugzetten</button></div></section>
@@ -838,7 +875,7 @@ const gaten = () => D.gaten.slice(0, 3).map(g => `<div class="ban"><span><b>${es
 const txRij = r => `<button class="l" data-a="tx" data-v="${esc(r.id)}"><span class="dat">${dat(r.dn)}</span><span class="g">${esc(toon(r.n))}<br><span class="sub klein">${esc(S.accounts[r.a]?.type === 'spaar' && r.cat !== INK ? (r.m > 0 ? 'Gestort' : 'Opgenomen') : r.cat || OPEN)}${r.gok ? ' (gok)' : ''} · ${esc(S.accounts[r.a]?.naam)}</span></span><b class="${r.m > 0 ? 'plus' : ''}">${r.m > 0 ? '+\u00a0' : ''}${eu2(Math.abs(r.m))}</b></button>`;
 function txLijst() {
   const q = zoek.q.trim().toLowerCase(), qb = q.replace(/[€\s.]/g, '').replace(',', '.');
-  const isS = r => S.accounts[r.a]?.type === 'spaar', l = D.rs.filter(r => (!zoek.rek || (zoek.rek === 'spaar' ? isS(r) : r.a === zoek.rek)) && !(zoek.cat === EIGEN && isS(r)) && (!zoek.cat || (zoek.cat === GOK ? r.gok : (r.cat || OPEN) === zoek.cat)) && (zoek.per === '' || r.pi === zoek.per) && (!zoek.jaar || D.per[r.pi].jaar == zoek.jaar) && (!q || (r.n + ' ' + r.x).toLowerCase().includes(q) || (/^\d/.test(qb) && (Math.abs(r.m) / 100).toFixed(2).startsWith(qb)))).reverse();
+  const isS = r => S.accounts[r.a]?.type === 'spaar', l = D.rs.filter(r => (!zoek.rek || (zoek.rek === 'spaar' ? isS(r) : r.a === zoek.rek)) && !(zoek.cat === EIGEN && isS(r)) && (!zoek.cat || (zoek.cat === GOK ? r.gok : (r.cat || OPEN) === zoek.cat)) && (zoek.per === '' || (zoek.per === 'n' ? r.dn >= D.van : r.pi === zoek.per)) && (!zoek.jaar || D.per[r.pi].jaar == zoek.jaar) && (!q || (r.n + ' ' + r.x).toLowerCase().includes(q) || (/^\d/.test(qb) && (Math.abs(r.m) / 100).toFixed(2).startsWith(qb)))).reverse();
   const s = l.reduce((a, r) => a + r.m, 0);
   let jr = null; return `<div class="tus"><b>${mv(l.length, 'transactie', 'transacties')}</b><b>${s > 0 ? '+\u00a0' : ''}${eu2(s)}</b></div>` + l.slice(0, max).map(r => { const y = ymd(r.dn)[0], h = y !== jr ? `<h3 class="sub" style="padding-top:16px">${y}</h3>` : ''; jr = y; return h + txRij(r); }).join('') + (l.length > max ? '<button class="kn" style="width:100%;margin-top:12px" data-a="meer">Toon meer</button>' : '');
 }
@@ -866,7 +903,7 @@ function catKiezer(titel, nu, cb, extra = '') {
   open_(`<div><h2>${titel}</h2>${extra}</div><h3>Uitgaven</h3><div class="chips">${[VAST, ...D.dag, EENM].map(kn).join('')}<button class="kn" data-a="catnieuw2">Nieuwe categorie</button></div><h3>Inkomsten en eigen geld</h3><div class="chips">${[SAL, INK, SPAAR, BELEG, EIGEN].map(kn).join('')}</div><button class="kn" data-a="sluit">Annuleren</button>`);
 }
 function txDialoog(id) {
-  const r = D.rs.find(x => x.id === id); if (!r) return; const n = D.rs.filter(x => x.key === r.key).length, kan = !r.key.startsWith('T:');
+  const r = D.rs.find(x => x.id === id); if (!r) return; const n = D.rs.filter(x => x.key === r.key).length, kan = !r.key.startsWith('T:') && !S.accounts[r.c];
   catKiezer(esc(toon(r.n)), r.cat, c => { const a = kan && $('#altijd')?.checked; const u = zetCat([r.id], r.key, c, a); sluit(); meld(`${toon(r.n)}: ${c}`, u); },
     `<p style="margin-top:4px"><b>${r.m > 0 ? '+ ' : ''}${eu2(Math.abs(r.m))}</b> op ${datL(r.dn)}, ${esc(S.accounts[r.a]?.naam)}</p>${r.x ? `<p class="sub klein" style="margin-top:4px;overflow-wrap:anywhere">${esc(r.x)}</p>` : ''}${kan ? `<label class="vink" style="margin-top:8px"><input type="checkbox" id="altijd"${n > 1 && r.cat !== EENM ? ' checked' : ''}> Altijd voor deze naam (${n} keer gevonden)</label>` : ''}`);
 }
@@ -938,6 +975,7 @@ const ACT = {
     open_(`<h2>Welke bedragen kwamen van een oude spaarrekening?</h2><p class="sub">Tik ze een voor een aan. De bedragen waar kort daarna een storting op volgde, staan bovenaan.</p><div>${l.map(({ r, k }) => `<button class="l" data-a="oudkies" data-v="${esc(r.id)}"><span class="g">${esc(toon(r.n))}<br><span class="sub klein">${datL(r.dn)}, ${esc(S.accounts[r.a]?.naam)}, nu bij ${esc(r.cat || OPEN)}${k ? '. Kort daarna gestort op sparen' : ''}</span></span><b>${eu0(r.m)}</b></button>`).join('') || '<p>Er zijn geen grote ontvangsten meer die hiervoor in aanmerking komen.</p>'}</div><button class="kn p" data-a="sluit">Klaar</button>`); },
   oudkies: v => { const r = D.rs.find(x => x.id === v); if (!r) return; const y = dlg.scrollTop; zetCat([v], r.key, SPAAR, false); ACT.oud(); dlg.scrollTop = y; },
   isspaar: v => { S.accounts[v].type = 'spaar'; bewaar(); verversen(); meld(S.accounts[v].naam + ' is nu een spaarrekening'); },
+  weg: v => { const k = [...D.groot, ...D.grootWeg].find(x => x.w === v), aan = !S.weg[v], zet = a => { if (a) S.weg[v] = 1; else delete S.weg[v]; bewaar(); verversen(); }; zet(aan); meld(aan ? `${k.naam} komt niet terug` : `${k.naam} staat er weer bij`, () => zet(!aan)); },
   kijk: v => { kijk = v; open.clear(); verversen(); },
   belnieuw: () => { const m = new Map(), own = new Set(Object.keys(S.accounts)); for (const r of D.rs) if (r.m < 0 && !r.pin && !own.has(r.c) && S.accounts[r.a]?.type !== 'spaar' && r.cat !== BELEG && !r.key.startsWith('T:')) { const q = m.get(r.key) || { n: 0, s: 0, naam: toon(r.n), cat: r.cat || OPEN, l: [] }; q.n++; q.s -= r.m; q.l.push(r.id); m.set(r.key, q); } const p = q => q.cat === SPAAR ? 3 : q.cat === VAST ? 1 : 2, l = [...m].sort((a, b) => p(b[1]) - p(a[1]) || b[1].s - a[1].s); bellijst = new Map(l); open_(`<h2>Waar gaat het beleggeld heen?</h2><p class="sub">Tik op een naam. Alle overboekingen daarheen tellen dan als beleggen.</p><label>Zoeken<input type="search" id="bz" autocomplete="off"></label><div id="bl">${belRijen('')}</div><button class="kn" data-a="sluit">Annuleren</button>`); },
   belkies: v => { const q = bellijst.get(v); if (!q) return; const u = zetCat(q.l, v, BELEG, true); sluit(); meld(`${q.naam}: ${BELEG}`, u); },
@@ -959,7 +997,9 @@ const ACT = {
   vastzoek: () => { ACT.ga('tx'); meld('Tik op een betaling en kies Vaste lasten.'); },
   budget: v => { const b = S.budgets[v] ?? D.voorstel[v]; klaar = () => { const n = parseFloat($('#bb').value.replace(',', '.')); if (Number.isFinite(n) && n >= 0) S.budgets[v] = Math.round(n * 100); bewaar(); sluit(); verversen(); }; open_(`<h2>Budget voor ${esc(v)}</h2><p class="sub">Voorstel op basis van je gemiddelde: ${D.voorstel[v] ? eu0(D.voorstel[v]) : 'nog niet bekend'}</p><label>Bedrag per maand in euro<input type="text" inputmode="decimal" id="bb" value="${b ? b / 100 : ''}"></label><div class="rij"><button class="kn p" data-a="ja">Opslaan</button><button class="kn" data-a="budgetauto" data-v="${esc(v)}">Voorstel gebruiken</button><button class="kn" data-a="sluit">Annuleren</button></div>`); $('#bb').select(); },
   budgetauto: v => { delete S.budgets[v]; bewaar(); sluit(); verversen(); },
-  cel: (v, b) => { ACT.ga('tx'); zoek = { q: '', cat: b.dataset.c, per: b.dataset.p ? +b.dataset.p : '', jaar: b.dataset.p ? '' : b.dataset.j || '', rek: b.dataset.r || '' }; verversen(false); },
+  cel: (v, b) => { ACT.ga('tx'); zoek = { q: '', cat: b.dataset.c, per: b.dataset.p === 'n' ? 'n' : b.dataset.p ? +b.dataset.p : '', jaar: b.dataset.p ? '' : b.dataset.j || '', rek: b.dataset.r || '' }; verversen(false); },
+  vanaf: () => { const v = $('#ivan').value; if (!/^\d{4}-\d\d-\d\d$/.test(v)) return meld('Kies eerst een datum.'); const d = dnr(v); if (d <= D.begin || d > D.eind) return meld(`Kies een datum tussen ${datL(D.begin + 1)} en ${datL(D.eind)}.`); S.set.vanaf = v; perI = jaar = null; kijk = 'terug'; bewaar(); verversen(); meld(`Het overzicht telt nu vanaf ${datL(d)}`); },
+  vanafuit: () => { delete S.set.vanaf; kijk = 'terug'; bewaar(); verversen(); meld('Alle maanden tellen weer mee'); },
   gatok: (v, b) => { const r = S.accounts[v]; (r.ok = r.ok || []).push(b.dataset.s); bewaar(); verversen(); },
   rek: v => { const r = S.accounts[v], n = S.tx.filter(t => t.a === v).length; klaar = () => { r.naam = $('#rn').value.trim() || r.naam; r.type = $('#rt').value; const q = $('#rs').value.trim(), c = centen(q); if (q && c !== null) r.anker = { d: iso(D.eind), c }; else if (!q) delete r.anker; bewaar(); sluit(); verversen(); }; open_(`<h2>${esc(r.naam)}</h2><p class="sub">${v} · ${mv(n, 'transactie', 'transacties')}</p><div class="veld"><label>Naam<input type="text" id="rn" maxlength="30" value="${esc(r.naam)}"></label><label>Soort<select id="rt"><option value="betaal">Betaalrekening</option><option value="spaar"${r.type === 'spaar' ? ' selected' : ''}>Spaarrekening</option></select></label></div><div${D.saldo[v].soort === 'goed' || D.saldo[v].soort === 'gat' ? ' hidden' : ''}><label>Saldo op ${datL(D.eind)}<input type="text" inputmode="decimal" id="rs" autocomplete="off" placeholder="Alleen nodig als de app het niet weet" value="${r.anker && D.saldo[v].eind !== undefined ? (D.saldo[v].eind / 100).toFixed(2).replace('.', ',') : ''}"></label></div><div class="rij"><button class="kn p" data-a="ja">Opslaan</button><button class="kn" data-a="sluit">Annuleren</button><button class="kn r" data-a="rekweg" data-v="${v}">Rekening verwijderen</button></div>`); },
   rekweg: v => vraag('Deze rekening verwijderen?', 'Alle transacties van deze rekening verdwijnen uit de app.', () => { delete S.accounts[v]; S.tx = S.tx.filter(t => t.a !== v); bewaar(); sluit(); verversen(); }),
@@ -978,7 +1018,7 @@ document.addEventListener('change', e => {
   if (t.id === 'fcsv' && t.files.length) laden([...t.files]); else if (t.id === 'fbak' && t.files.length) terugLees(t.files[0]);
   else if (t.id === 'zc') { zoek.cat = t.value; max = 100; $('#txl').innerHTML = txLijst(); }
   else if (t.id === 'zr') { zoek.rek = t.value; max = 100; $('#txl').innerHTML = txLijst(); }
-  else if (t.id === 'zp') { zoek.jaar = t.value[0] === 'j' ? t.value.slice(1) : ''; zoek.per = t.value && !zoek.jaar ? +t.value : ''; max = 100; $('#txl').innerHTML = txLijst(); }
+  else if (t.id === 'zp') { zoek.jaar = t.value[0] === 'j' ? t.value.slice(1) : ''; zoek.per = t.value === 'n' ? 'n' : t.value && !zoek.jaar ? +t.value : ''; max = 100; $('#txl').innerHTML = txLijst(); }
   else if (t.id === 'kltot') { if (+t.value > 0) kleinTot = Math.round(+t.value * 100); verversen(); }
   else if (t.id === 'istart') { S.set.start = t.value === 'auto' ? 'auto' : +t.value; bewaar(); verversen(); }
   else if (t.id === 'igrens') { const n = +t.value; if (n >= 50) { S.set.grens = Math.round(n * 100); bewaar(); } verversen(); }
