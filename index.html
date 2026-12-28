@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Deze regel blokkeert elk contact met andere websites -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gAEQyHR2gbK/FrQt7sdeyf3QOZCMUjwswZSilvpfawU='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2DQxHWoL94ucXb5GGZqKeEybsf0b0/ypP6iXsJjBGig='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -87,7 +87,7 @@ details summary{min-height:44px;display:flex;align-items:center;font-weight:600;
 @media (max-width:900px){
 #app{flex-direction:column-reverse}
 nav{width:auto;flex-direction:row;gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));overflow-x:auto}
-nav .logo,nav .voet,nav .rek{display:none}nav button{flex:1 0 auto;justify-content:center;font-size:15px}
+nav .logo,nav .voet,nav .rek{display:none}nav button{flex:1 0 auto;justify-content:center;font-size:14px;padding:0 8px}
 main{padding:calc(20px + env(safe-area-inset-top)) 20px 28px}
 }
 @media (max-width:640px){.g2,.g3{grid-template-columns:minmax(0,1fr)}.groot{font-size:46px}.k{padding:18px}.hide{display:none}.stat b{font-size:24px}}
@@ -119,7 +119,7 @@ const VASTECATS = [VAST, EENM, SAL, INK, SPAAR, EIGEN];
 const dagcats = S => [...DAGCATS.slice(0, -1), ...S.cats, 'Overig'];
 const soort = c => c === SAL || c === INK ? 'in' : c === SPAAR ? 'spaar' : c === EIGEN ? 'eigen' : c === VAST ? 'vast' : c === EENM ? 'eenm' : 'dag';
 
-const leeg = () => ({ v: 1, accounts: {}, tx: [], rules: {}, budgets: {}, vast: {}, cats: [], set: { start: 'auto', grens: 25000 }, lastImport: null, lastBackup: null });
+const leeg = () => ({ v: 1, accounts: {}, tx: [], rules: {}, budgets: {}, vast: {}, inko: {}, cats: [], set: { start: 'auto', grens: 25000 }, lastImport: null, lastBackup: null });
 
 /* ---------- CSV lezen ---------- */
 function csvRijen(t) {
@@ -335,6 +335,40 @@ function reeksen(rs, bekend, wens, eindVan, eind, begin) {
   return uit;
 }
 
+/* ---------- Vaste inkomsten ---------- */
+const TOESL = /KINDEROPVANGTOESLAG|KIND(ER)?GEBONDEN BUDGET|ZORGTOESLAG|HUURTOESLAG|KINDERBIJSLAG|VOORLOPIGE (AANSLAG|TERUGGAAF)/;
+const OPVANG = /KINDEROPVANG|KINDERDAGVERBLIJF|\bKDV\b|\bBSO\b|PARTOU|KINDERGARDEN|SMALLSTEPS|HUMANKIND|KINDERCENTR|GASTOUDER|PEUTER/;
+const isFiscus = r => /BELASTINGDIENST|TOESLAG|SOCIALE VERZEKERINGSBANK|\bSVB\b/i.test(r.n);
+function inkSleutel(r) {
+  if (r.cat === SAL) return r.key;
+  const a = (r.n + ' ' + r.x).toUpperCase(), m = isFiscus(r) && a.match(TOESL);
+  return m ? m[0] : /KINDEROPVANG/.test(a) && !isFiscus(r) ? r.key + ' KINDEROPVANG' : r.key;
+}
+function vasteInkomsten(S, D, rs, spa, eindVan, eind, begin) {
+  const g = new Map(); D.ink = []; D.inkLos = [];
+  for (const r of rs) if (r.m > 0 && !spa.has(r.a) && r.cat && (soort(r.cat) === 'in' || r.cat === VAST) && !r.key.startsWith('T:')) { r.ik = inkSleutel(r); if (!g.has(r.ik)) g.set(r.ik, []); g.get(r.ik).push(r); }
+  for (const [k, l] of g) {
+    const z = l[l.length - 1], sal = z.cat === SAL, o = S.inko[k] || {}, basis = TOESL.test(k) && isFiscus(z) ? toon(k) : k.endsWith(' KINDEROPVANG') ? 'Kinderopvang ' + toon(z.n) : toon(z.n);
+    const se = reeksen(l.map(r => ({ ...r, m: -r.m, ic: true })), false, o.p, eindVan, eind, begin);
+    for (const s of se) if (sal) { s.bedrag = median(s.r.slice(-6).map(r => -r.m)); s.pm = Math.round(s.vier ? s.bedrag * 13 / 12 : s.bedrag / s.p); }
+    const maak = (key, naam, se, los) => {
+      const q = S.inko[key] || {}, act = se.filter(s => !s.stop);
+      const v = { key, naam: q.naam || naam, basis: naam, se, act, sal, los, wens: q.p || 0, uit: !!q.uit, bij: q.bij, pm: act.reduce((a, s) => a + s.pm, 0), p: (act[0] || se[0])?.p, vier: (act[0] || se[0])?.vier, laatst: z.dn, rijen: los ? l.filter(r => se[0].r.some(t => t.id === r.id)) : l, opvang: OPVANG.test((key + ' ' + z.n + ' ' + z.x).toUpperCase()) };
+      (act.length && !v.uit ? D.ink : D.inkLos).push(v);
+    };
+    if (se.length > 1 && isFiscus(z) && !TOESL.test(k)) se.forEach(s => maak(k + '#' + s.r[0].id, toon(z.n) + ' ' + iso(s.eerst).slice(0, 7), [s], true)); else maak(k, basis, se, false);
+  }
+  // wegstrepen tegen een vaste last
+  for (const v of D.vast) { v.verg = []; v.netto = v.pm; }
+  for (const i of D.ink) {
+    let doel = i.bij ? D.vast.find(v => v.key === i.bij && v.act.length) : null;
+    if (i.bij === undefined && !i.sal && i.opvang) doel = D.vast.filter(v => v.act.length && OPVANG.test((v.key + ' ' + v.naam).toUpperCase())).sort((a, b) => b.pm - a.pm)[0];
+    i.doel = doel || null; if (doel) { doel.verg.push(i); doel.netto -= i.pm; }
+  }
+  D.ink.sort((a, b) => b.sal - a.sal || b.pm - a.pm); D.inkLos.sort((a, b) => b.rijen.reduce((s, r) => s + r.m, 0) - a.rijen.reduce((s, r) => s + r.m, 0));
+  D.inkPm = D.ink.reduce((a, i) => a + (i.doel ? 0 : i.pm), 0);
+}
+
 /* ---------- Alles doorrekenen ---------- */
 function reken(S, vandaag) {
   const own = new Set(Object.keys(S.accounts)), spa = new Set(Object.keys(S.accounts).filter(a => S.accounts[a].type === 'spaar'));
@@ -379,6 +413,7 @@ function reken(S, vandaag) {
   D.gokN = rs.filter(r => r.gok).length;
   // grote uitgaven zijn eenmalig
   for (const r of rs) if (r.auto && r.cat && soort(r.cat) === 'dag' && r.cat !== 'Boodschappen' && r.m <= -S.set.grens) r.cat = EENM;
+  vasteInkomsten(S, D, rs, spa, eindVan, eind, begin);
   // perioden
   const sal = rs.filter(r => r.cat === SAL && r.m > 0), D0 = { dag: 1, bron: 'maand' };
   if (S.set.start !== 'auto') { D0.dag = +S.set.start; D0.bron = 'vast'; }
@@ -410,11 +445,7 @@ function reken(S, vandaag) {
   P.komt = [];
   for (const v of D.vast) for (const s of v.act) for (let d = s.volg, k = 0; d <= P.tot && k < 6; k++, d = s.vier ? d + 28 : plusM(d, s.p)) P.komt.push({ dn: d, naam: v.naam, key: v.key, m: s.bedrag });
   P.komt.sort((a, b) => a.dn - b.dn); P.komtSom = P.komt.reduce((a, x) => a + x.m, 0);
-  P.salKomt = 0; const V = D.per[P.i - 1];
-  if (V && D0.bron !== 'maand') {
-    const per = k => { const o = {}; sal.filter(r => r.pi === k).forEach(r => { o[r.key] = o[r.key] || []; o[r.key].push(r); }); return o; }, a = per(V.i), b = per(P.i);
-    for (const [k, l] of Object.entries(a)) if (!b[k]) { const z = l[l.length - 1], w8 = plusM(z.dn, 1); if (w8 >= eind - 5 && w8 <= P.tot + 1) P.salKomt += z.m; }
-  }
+  P.salKomt = 0; for (const v of D.ink) for (const q of v.act) if (q.volg <= P.tot) P.salKomt += q.bedrag;
   // Veranderingen per periode
   for (const p of D.per) p.anders = [];
   const inP = d => D.per.find(p => d >= p.van && d <= p.tot);
@@ -425,6 +456,13 @@ function reken(S, vandaag) {
   }
   for (const p of D.per) p.anders.sort((a, b) => Math.abs(b.m) - Math.abs(a.m));
   D.pm = D.vast.reduce((a, v) => a + v.pm, 0);
+  // gewone maand: structureel, los van vandaag
+  D.nettoPm = D.vast.reduce((a, v) => a + v.netto, 0); D.vrijPm = D.inkPm - D.nettoPm;
+  const jr = D.per.filter(p => p.vol).slice(-12), gem = f => jr.length ? Math.round(jr.reduce((a, p) => a + f(p), 0) / jr.length) : 0;
+  const inReeks = new Set(D.ink.flatMap(v => v.se.flatMap(q => q.r.map(t => t.id)))), jrs = new Set(jr.map(p => p.i));
+  D.gem = { n: jr.length, dag: gem(p => p.dag), eenm: gem(p => p.eenm), spaar: gem(p => p.spaar), cats: {}, losInk: jr.length ? Math.round(rs.reduce((a, r) => a + (r.s === 'in' && jrs.has(r.pi) && !inReeks.has(r.id) ? r.m : 0), 0) / jr.length) : 0 };
+  for (const c of [...D.dag, OPEN]) D.gem.cats[c] = gem(p => p.cats[c] || 0);
+  D.gem.over = D.vrijPm - D.gem.dag - D.gem.eenm - D.gem.spaar;
   // budgetten
   const vol = D.per.filter(p => p.vol).slice(-3); D.volN = vol.length; D.voorstel = {};
   for (const c of D.dag) D.voorstel[c] = vol.length ? Math.max(0, Math.ceil(vol.reduce((a, p) => a + (p.cats[c] || 0), 0) / vol.length / 1000) * 1000) : 0;
@@ -475,6 +513,7 @@ function voorbeeld(vandaag) {
     zet(G, d(27), 'Sparen', X, 'GT', -400, 'Online bankieren', 'Naar spaarrekening'); zet(X, d(27), 'Gezamenlijk', G, 'GT', 400, 'Online bankieren', 'Van betaalrekening');
     inc(G, d(1), 'Hypotheek Voorbeeldbank', 1245); inc(G, d(15), 'Vattenfall', i < 0 ? 168 : 186); inc(G, d(2), 'Zilveren Kruis', 312); inc(G, d(6), 'Odido', 89); inc(G, d(18), 'Autoverzekering Voorbeeld', 148);
     inc(oud ? A : G, d(20), 'Sportschool Voorbeeld', 60); if (i < -1) inc(G, d(9), 'Dagblad Voorbeeld', 15); inc(G, d(11), 'Netflix', 14); if (i >= -2) inc(G, d(12), 'Videoland', 11);
+    inc(G, d(14), 'Kinderopvang De Zonnehoek', 1180); zet(G, d(20), 'Belastingdienst', 'NL86INGB0002445588', 'OV', 760, 'Overschrijving', 'Voorschot kinderopvangtoeslag'); if ([-12, -9, -6, -3].includes(i)) zet(G, d(2), 'SVB', 'NL55INGB0000000055', 'OV', 290, 'Overschrijving', 'Kinderbijslag');
     if ([-13, -1].includes(i)) inc(G, d(28), 'Gemeente Voorbeeldstad', 1344); if ([-14, -11, -8, -5, -2].includes(i)) inc(G, d(8), 'Waterbedrijf Voorbeeld', 54);
     for (let k = 1; k <= 28; k += 3) pin(G, d(k), rnd() > .4 ? 'ALBERT HEIJN 1234 UTRECHT NLD' : 'Jumbo Utrecht NLD', tussen(18, 105));
     for (const k of [5, 13, 21]) pin(rnd() > .5 ? sA : sB, d(k), rnd() > .5 ? 'Restaurant De Voorbeeldhoek' : 'Thuisbezorgd', tussen(22, 74));
@@ -488,7 +527,7 @@ function voorbeeld(vandaag) {
   return { namen: { [G]: ['Gezamenlijk', 'betaal'], [A]: ['Privé 1', 'betaal'], [B]: ['Privé 2', 'betaal'], [X]: ['Sparen', 'spaar'] }, bestanden: Object.entries(rij).map(([r, l]) => [`${r}_${iso(begin)}_${iso(vandaag)}.csv`, [q(kop), ...l.sort((a, b) => b[0] - a[0]).map(v => q([iso(v[0]).replace(/-/g, ''), ...v.slice(1)]))].join('\r\n')]) };
 }
 /* ---------- Opslag (alleen op dit apparaat) ---------- */
-const VERSIE = '1.1';
+const VERSIE = '1.2';
 let S = leeg(), D = {}, echt = null; // echt = bewaarde gegevens tijdens het voorbeeld
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -513,7 +552,7 @@ const mv = (n, e, m) => n + ' ' + (n === 1 ? e : m);
 const freq = (p, vier) => vier ? 'Elke 4 weken' : ({ 1: 'Maandelijks', 3: 'Per kwartaal', 6: 'Per half jaar', 12: 'Jaarlijks' }[p] || '');
 const GOK = 'Automatisch ingedeeld';
 let scherm = 'overzicht', perI = null, jaar = null, zoek = { q: '', cat: '', per: '', jaar: '' }, max = 100;
-const T = [['overzicht', 'Overzicht'], ['lijst', 'Controlelijst'], ['vast', 'Vaste lasten'], ['budget', 'Budgetten'], ['jaar', 'Jaar'], null, ['tx', 'Transacties'], ['inst', 'Instellingen']];
+const T = [['overzicht', 'Overzicht'], ['vast', 'Vaste lasten'], ['budget', 'Budgetten'], ['jaar', 'Jaar'], ['maand', 'Deze maand'], ['lijst', 'Controlelijst'], null, ['tx', 'Transacties'], ['inst', 'Instellingen']];
 const kop = (t, s, r = '') => `<header><div><h1 tabindex="-1">${t}</h1><div class="sub">${s}</div></div><div class="rij">${r}</div></header>`;
 const laadKnop = '<button class="kn p" data-a="laden">Bestand laden</button>';
 
@@ -525,6 +564,9 @@ function verversen(houd = true) {
   main.innerHTML = `<div class="in">${echt ? '<div class="ban b"><span><b>Dit is een voorbeeld.</b> Alle bedragen zijn verzonnen.</span><button class="kn" data-a="stopvb">Stoppen</button></div>' : ''}${D.leeg && scherm !== 'inst' ? welkom() : SCHERM[scherm]()}</div>`;
   main.scrollTop = houd ? y : 0;
 }
+const open = new Set();
+const lijstje = (id, l, max, f, niets) => !l.length ? (niets ? `<p class="sub" style="padding-top:12px">${niets}</p>` : '') : (open.has(id) ? l : l.slice(0, max)).map(f).join('') + (l.length > max ? `<button class="kn" style="width:100%;margin-top:12px" data-a="alles" data-v="${id}">${open.has(id) ? 'Minder tonen' : `Alles tonen (${l.length})`}</button>` : '');
+const regel = (n, b, s = '', c = '') => `<div class="l"><span class="g">${n}${s ? `<br><span class="sub klein">${s}</span>` : ''}</span><b class="${c}">${b}</b></div>`;
 function kleinKaart() {
   const k = S.set.klein, tot = k ? k.tot : kleinTot; if (!D.los.length) return '';
   const n = D.los.filter(r => Math.abs(r.m) < tot).length;
@@ -537,6 +579,18 @@ const welkom = () => `${kop('Welkom', 'Je gegevens blijven op dit apparaat')}${i
 
 const SCHERM = {
   overzicht() {
+    const G = D.gem, v = D.vrijPm, act = D.vast.filter(x => x.act.length), ink = D.ink.filter(i => !i.doel);
+    const bl = [['Vaste lasten', D.nettoPm, 'var(--ink)'], ['Dagelijks', G.dag, 'var(--mid)'], ['Eenmalig', G.eenm, 'var(--oranje)'], ['Gespaard', G.spaar, 'var(--blauw)'], [G.over < 0 ? 'Tekort' : 'Blijft over', G.over, 'var(--licht)']];
+    return kop('Overzicht', 'Een gewone maand voor jullie huishouden', '<button class="kn" data-a="laden">Bestand laden</button>') + installTip() + gaten() + `
+<section class="k" style="display:flex;flex-direction:column;gap:24px;padding:28px"><div class="tus" style="align-items:flex-end;flex-wrap:wrap"><div><div class="sub" style="font-weight:600">Te besteden per maand</div><div class="groot${v < 0 ? ' min' : ''}">${D.ink.length ? eu0(v) : '–'}</div><div style="margin-top:4px">${D.ink.length ? 'Vast inkomen min alle vaste lasten, ook de jaarlijkse' : 'Ik vind nog geen vast inkomen. Voeg het toe bij Vaste lasten.'}</div></div>
+<div class="rij" style="gap:36px;text-align:right"><div><div class="sub klein">Vast inkomen</div><b style="font-size:24px">${eu0(D.inkPm)}</b></div><div><div class="sub klein">Vaste lasten</div><b style="font-size:24px">${eu0(D.nettoPm)}</b></div></div></div>
+${D.ink.length && G.n ? `<div class="balk" role="img" aria-label="Verdeling van een gewone maand">${bl.filter(b => b[1] > 0).map(b => `<i style="flex:${b[1]};background:${b[2]}"></i>`).join('')}</div><div class="leg">${bl.map(b => `<div><i style="background:${b[2]}"></i><span>${b[0]}<br><b class="${b[1] < 0 ? 'min' : ''}">${eu0(b[1])}</b></span></div>`).join('')}</div>` : ''}</section>
+<div class="g2" style="align-items:start"><section class="k"><div class="tus"><h2>Waar het heen gaat</h2><span class="sub klein">${G.n ? `gemiddeld over ${mv(G.n, 'maand', 'maanden')}` : ''}</span></div>${G.n ? regel('<b>Te besteden</b>', eu0(v)) + [...D.dag, OPEN].filter(c => G.cats[c]).sort((a, b) => G.cats[b] - G.cats[a]).map(c => regel(esc(c), eu0(G.cats[c]))).join('') + (G.eenm ? regel('Eenmalige uitgaven', eu0(G.eenm)) : '') + (G.spaar ? regel(G.spaar < 0 ? 'Van spaargeld gehaald' : 'Gespaard', eu0(Math.abs(G.spaar))) : '') + `<div class="tus" style="padding-top:14px;border-top:2px solid var(--ink)"><b>${G.over < 0 ? 'Tekort per maand' : 'Blijft over per maand'}</b><b class="${G.over < 0 ? 'min' : 'plus'}">${eu0(Math.abs(G.over))}</b></div>` : '<p class="sub" style="padding-top:12px">Hiervoor is minstens één volledige maand nodig.</p>'}</section>
+<div style="display:flex;flex-direction:column;gap:20px"><section class="k"><div class="tus"><h2>Vast inkomen</h2><b>${eu0(D.inkPm)}</b></div>${lijstje('oi', ink, 6, i => `<button class="l" data-a="ink" data-v="${esc(i.key)}"><span class="g">${esc(i.naam)}</span><b>${eu0(i.pm)}</b></button>`, 'Nog niet gevonden.')}${G.losInk > 100 ? `<p class="sub klein" style="padding-top:12px">Los inkomen, zoals vakantiegeld en teruggaven, is gemiddeld ${eu0(G.losInk)} per maand. Dat telt hier niet mee.</p>` : ''}</section>
+<section class="k"><div class="tus"><h2>Vaste lasten</h2><b>${eu0(D.nettoPm)}</b></div>${lijstje('ov', [...act].sort((a, b) => b.netto - a.netto), 6, x => `<button class="l" data-a="vast" data-v="${esc(x.key)}"><span class="g">${esc(x.naam)}${x.verg.length ? '<br><span class="sub klein">na vergoeding</span>' : ''}</span><b>${eu0(x.netto)}</b></button>`, 'Nog niet gevonden.')}</section></div></div>
+${D.open.length ? `<button class="ban" data-a="ga" data-v="lijst"><span><b>${mv(D.open.length, 'naam', 'namen')}</b> herken ik nog niet</span><b>Nu indelen</b></button>` : ''}`;
+  },
+  maand() {
     const L = D.per.length - 1, i = perI === null ? L : Math.min(perI, L), P = D.per[i], nu = i === L;
     const vast = P.vast + (nu ? P.komtSom : 0), ink = P.ink + (nu ? P.salKomt : 0), vrij = ink - vast - P.dag - P.eenm - P.spaar;
     const dgn = P.tot - D.nu + 1, loopt = nu && !D.voorbij;
@@ -545,15 +599,15 @@ const SCHERM = {
     const bl = [['Vaste lasten', vast, 'var(--ink)', VAST], ['Dagelijks', P.dag, 'var(--mid)', ''], ['Eenmalig', P.eenm, 'var(--oranje)', EENM], ['Gespaard', P.spaar, 'var(--blauw)', SPAAR], [loopt ? 'Vrij' : 'Over', vrij, 'var(--licht)', null]];
     const naam = MND[P.mnd] + (P.jaar !== D.per[L].jaar ? ' ' + P.jaar : '');
     const woord = a => a.soort === 'nieuw' ? 'is nieuw' + (a.sinds && a.sinds < P.van ? ` (sinds ${MND[ymd(a.sinds)[1]].slice(0, 3)})` : '') : a.soort === 'gestopt' ? 'is gestopt' : 'is ' + a.soort;
-    return kop(nu ? 'Overzicht' : 'Overzicht ' + naam, perN(P), nav) + installTip() + gaten() + `
+    return kop(nu ? 'Deze maand' : naam[0].toUpperCase() + naam.slice(1), perN(P) + (nu ? `, bijgewerkt t/m ${dat(D.eind)}` : ''), nav) + gaten() + `
 <section class="k" style="display:flex;flex-direction:column;gap:24px;padding:28px"><div class="tus" style="align-items:flex-end;flex-wrap:wrap"><div><div class="sub" style="font-weight:600">${loopt ? 'Vrij te besteden' : 'Overgehouden'}</div><div class="groot${vrij < 0 ? ' min' : ''}">${eu0(vrij)}</div><div style="margin-top:4px">${zin}</div></div>
 <div class="rij" style="gap:36px;text-align:right"><div><div class="sub klein">Inkomsten</div><b style="font-size:24px">${eu0(P.ink)}</b></div><div><div class="sub klein">Uitgegeven</div><b style="font-size:24px">${eu0(P.uit)}</b></div></div></div>
 <div class="balk" role="img" aria-label="Verdeling van de inkomsten">${bl.filter(b => b[1] > 0).map(b => `<i style="flex:${b[1]};background:${b[2]}"></i>`).join('')}</div>
 <div class="leg">${bl.map(b => `<div><i style="background:${b[2]}"></i><span>${b[0]}<br><b>${eu0(b[1])}</b></span></div>`).join('')}</div>
-${nu && P.salKomt ? `<div class="sub klein">Inclusief ${eu0(P.salKomt)} salaris dat nog wordt verwacht.</div>` : ''}${nu && P.komtSom ? '<div class="sub klein">Vaste lasten die nog komen, zijn er al af.</div>' : ''}</section>
-<div class="g2"><section class="k">${nu ? `<div class="tus"><h2>Komt er nog aan</h2><b>${eu0(P.komtSom)}</b></div>${P.komt.slice(0, 6).map(k => `<button class="l" data-a="vast" data-v="${esc(k.key)}"><span class="dat">${dat(k.dn)}</span><span class="g">${esc(k.naam)}</span><b>${eu0(k.m)}</b></button>`).join('') || '<p class="sub" style="padding-top:12px">Alle bekende vaste lasten zijn al afgeschreven.</p>'}${P.komt.length > 6 ? `<p class="sub klein">En nog ${P.komt.length - 6} andere</p>` : ''}`
+${nu && P.salKomt ? `<div class="sub klein">Inclusief ${eu0(P.salKomt)} vast inkomen dat nog wordt verwacht.</div>` : ''}${nu && P.komtSom ? '<div class="sub klein">Vaste lasten die nog komen, zijn er al af.</div>' : ''}</section>
+<div class="g2"><section class="k">${nu ? `<div class="tus"><h2>Komt er nog aan</h2><b>${eu0(P.komtSom)}</b></div>${lijstje('komt', P.komt, 6, k => `<button class="l" data-a="vast" data-v="${esc(k.key)}"><span class="dat">${dat(k.dn)}</span><span class="g">${esc(k.naam)}</span><b>${eu0(k.m)}</b></button>`, 'Alle bekende vaste lasten zijn al afgeschreven.')}`
       : `<h2>Grootste uitgaven</h2>${D.rs.filter(r => r.pi === i && r.m < 0 && r.s !== 'eigen' && r.s !== 'spaar' && r.s !== 'vast').sort((a, b) => a.m - b.m).slice(0, 5).map(txRij).join('') || '<p class="sub">Geen</p>'}`}</section>
-<section class="k"><h2>Veranderd in de vaste lasten</h2>${P.anders.slice(0, 6).map(a => `<button class="l" data-a="vast" data-v="${esc(a.key)}"><span class="g">${esc(a.naam)} ${woord(a)}</span><b class="${a.m > 0 ? 'min' : 'plus'}">${ver(a.m)}</b></button>`).join('') || '<p class="sub" style="padding-top:12px">Niets veranderd in deze periode.</p>'}</section></div>
+<section class="k"><h2>Veranderd in de vaste lasten</h2>${lijstje('anders', P.anders, 6, a => `<button class="l" data-a="vast" data-v="${esc(a.key)}"><span class="g">${esc(a.naam)} ${woord(a)}</span><b class="${a.m > 0 ? 'min' : 'plus'}">${ver(a.m)}</b></button>`, 'Niets veranderd in deze periode.')}</section></div>
 ${D.open.length ? `<button class="ban" data-a="ga" data-v="lijst"><span><b>${mv(D.open.length, 'naam', 'namen')}</b> herken ik nog niet</span><b>Nu indelen</b></button>` : ''}`;
   },
   lijst() {
@@ -569,11 +623,13 @@ ${n ? D.open.slice(0, 12).map(o => { const t = o.l[o.l.length - 1]; const rek = 
     const an = {}; P.anders.forEach(a => an[a.key] = (an[a.key] || 0) + a.m); const som = P.anders.reduce((a, x) => a + x.m, 0);
     const kom = []; for (const v of act) for (const s of v.act) if (s.p > 1) for (let d = s.volg; d <= D.eind + 366; d = plusM(d, s.p)) kom.push({ d, v, s });
     kom.sort((a, b) => a.d - b.d);
-    return kop('Vaste lasten', 'Alles omgerekend naar een bedrag per maand', '<button class="kn" data-a="vastzoek">Vaste last toevoegen</button>') + `
-<div class="g3"><div class="k stat"><span class="sub klein">Per maand</span><b>${eu0(D.pm)}</b></div><div class="k stat"><span class="sub klein">Deel van het inkomen</span><b>${D.gemInk ? Math.round(D.pm / D.gemInk * 100) + '%' : '–'}</b></div><div class="k stat"><span class="sub klein">Veranderd deze periode</span><b class="${som > 0 ? 'min' : ''}">${som ? ver(som) : '€\u00a00'}</b></div></div>
-<section class="k" style="padding:10px 24px"><table><thead><tr><th scope="col">Vaste last</th><th scope="col" class="links hide">Hoe vaak</th><th scope="col">Per maand</th><th scope="col">Verandering</th></tr></thead><tbody>${act.map(v => `<tr><th scope="row"><button class="kaal" data-a="vast" data-v="${esc(v.key)}">${esc(v.naam)}</button></th><td class="links hide">${freq(v.p, v.vier)}${v.act.length === 1 && v.p > 1 ? ' ' + eu0(v.act[0].bedrag) : ''}${v.act.length > 1 ? ` (${v.act.length} posten)` : ''}${v.gok ? ' <span class="sub">(aanname)</span>' : ''}</td><td><b>${eu0(v.pm)}</b></td><td class="${an[v.key] > 0 ? 'min' : 'plus'}"><b>${an[v.key] ? ver(an[v.key]) : ''}</b></td></tr>`).join('') || '<tr><td colspan="4" class="links sub">Nog geen vaste lasten gevonden</td></tr>'}</tbody><tfoot><tr><th scope="row">Totaal</th><td class="hide"></td><td>${eu0(D.pm)}</td><td>${som ? ver(som) : ''}</td></tr></tfoot></table></section>
-<div class="g2"><section class="k"><h2>Vooruitblik: niet-maandelijkse kosten</h2>${kom.slice(0, 8).map(k => `<button class="l" data-a="vast" data-v="${esc(k.v.key)}"><span class="dat">${dat(k.d)}</span><span class="g">${esc(k.v.naam)}</span><b>${eu0(k.s.bedrag)}</b></button>`).join('') || '<p class="sub" style="padding-top:12px">Niets gevonden voor het komende jaar.</p>'}</section>
-<section class="k"><h2>Gestopt</h2>${stop.slice(0, 8).map(v => `<button class="l" data-a="vast" data-v="${esc(v.key)}"><span class="g">${esc(v.naam)}<br><span class="sub klein">laatst op ${datL(v.laatst)}</span></span><b class="sub">${eu0(v.se[0].bedrag)}</b></button>`).join('') || '<p class="sub" style="padding-top:12px">Geen gestopte vaste lasten.</p>'}</section></div>`;
+    const vg = act.some(v => v.verg.length), td = (x, c = '') => `<td class="${c}">${x}</td>`;
+    return kop('Vaste lasten', 'Alles omgerekend naar een bedrag per maand') + `
+<div class="g3"><div class="k stat"><span class="sub klein">Vast inkomen</span><b>${eu0(D.inkPm)}</b></div><div class="k stat"><span class="sub klein">Vaste lasten${vg ? ', na vergoeding' : ''}</span><b>${eu0(D.nettoPm)}</b></div><div class="k stat"><span class="sub klein">Te besteden</span><b class="${D.vrijPm < 0 ? 'min' : 'plus'}">${eu0(D.vrijPm)}</b></div></div>
+<section class="k"><div class="tus" style="align-items:center;flex-wrap:wrap"><h2>Vaste inkomsten</h2><button class="kn" data-a="inknieuw">Inkomen toevoegen</button></div><p class="sub klein" style="margin:4px 0 8px">Hoort een vergoeding bij een vaste last? Tik op Wegstrepen.</p>${D.ink.map(v => `<div class="l"><button class="kaal g" data-a="ink" data-v="${esc(v.key)}">${esc(v.naam)}<br><span class="sub klein" style="font-weight:400">${v.doel ? `weggestreept tegen ${esc(v.doel.naam)}` : freq(v.p, v.vier) + (v.act.length === 1 && v.p > 1 ? ' ' + eu0(v.act[0].bedrag) : '')}</span></button>${v.sal ? '' : `<button class="kn" data-a="ink" data-v="${esc(v.key)}">${v.doel ? 'Aanpassen' : 'Wegstrepen'}</button>`}<b class="${v.doel ? 'sub' : ''}" style="min-width:76px;text-align:right">${eu0(v.pm)}</b></div>`).join('') || '<p class="sub">Nog geen vaste inkomsten gevonden.</p>'}<div class="tus" style="padding-top:14px;border-top:2px solid var(--ink)"><b>Totaal${vg ? ', zonder weggestreepte vergoedingen' : ''}</b><b>${eu0(D.inkPm)}</b></div></section>
+<section class="k"><div class="tus" style="align-items:center;flex-wrap:wrap;margin-bottom:6px"><h2>Vaste lasten</h2><button class="kn" data-a="vastzoek">Vaste last toevoegen</button></div><div class="schuif"><table><thead><tr><th scope="col">Vaste last</th><th scope="col" class="links hide">Hoe vaak</th><th scope="col">Per maand</th>${vg ? '<th scope="col">Vergoeding</th><th scope="col">Zelf betalen</th>' : ''}<th scope="col" class="hide">Verandering</th></tr></thead><tbody>${act.map(v => { const g = v.verg.reduce((a, x) => a + x.pm, 0); return `<tr><th scope="row"><button class="kaal" data-a="vast" data-v="${esc(v.key)}">${esc(v.naam)}</button></th>${td(freq(v.p, v.vier) + (v.act.length === 1 && v.p > 1 ? ' ' + eu0(v.act[0].bedrag) : '') + (v.act.length > 1 ? ` (${v.act.length} posten)` : '') + (v.gok ? ' <span class="sub">(aanname)</span>' : ''), 'links hide')}${td(vg ? eu0(v.pm) : `<b>${eu0(v.pm)}</b>`)}${vg ? td(g ? eu0(-g) : '', 'plus') + td(`<b>${eu0(v.netto)}</b>`) : ''}${td(`<b>${an[v.key] ? ver(an[v.key]) : ''}</b>`, (an[v.key] > 0 ? 'min' : 'plus') + ' hide')}</tr>`; }).join('') || '<tr><td class="links sub">Nog geen vaste lasten gevonden</td></tr>'}</tbody><tfoot><tr><th scope="row">Totaal</th><td class="hide"></td>${td(eu0(D.pm))}${vg ? td(eu0(D.nettoPm - D.pm)) + td(eu0(D.nettoPm)) : ''}${td(som ? ver(som) : '', 'hide')}</tr></tfoot></table></div></section>
+<div class="g2"><section class="k"><h2>Vooruitblik: niet-maandelijkse kosten</h2>${lijstje('kom', kom, 8, k => `<button class="l" data-a="vast" data-v="${esc(k.v.key)}"><span class="dat">${dat(k.d)}</span><span class="g">${esc(k.v.naam)}</span><b>${eu0(k.s.bedrag)}</b></button>`, 'Niets gevonden voor het komende jaar.')}</section>
+<section class="k"><h2>Gestopt</h2>${lijstje('stop', stop, 8, v => `<button class="l" data-a="vast" data-v="${esc(v.key)}"><span class="g">${esc(v.naam)}<br><span class="sub klein">laatst op ${datL(v.laatst)}</span></span><b class="sub">${eu0(v.se[0].bedrag)}</b></button>`, 'Geen gestopte vaste lasten.')}</section></div>`;
   },
   budget() {
     const P = D.per[D.per.length - 1], j = P.jaar, e = D.rs.filter(r => r.cat === EENM && D.per[r.pi].jaar === j).sort((a, b) => b.dn - a.dn);
@@ -581,9 +637,9 @@ ${n ? D.open.slice(0, 12).map(o => { const t = o.l[o.l.length - 1]; const rek = 
     if (P.cats[OPEN]) rij.push({ c: OPEN, u: P.cats[OPEN], b: 0, v: true, o: true });
     const u = rij.reduce((a, r) => a + r.u, 0), b = rij.reduce((a, r) => a + r.b, 0), dgn = P.tot - D.nu + 1;
     return kop('Budgetten', perN(P) + (D.voorbij ? '' : ', nog ' + mv(dgn, 'dag', 'dagen')), laadKnop) + `
-<div class="g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start"><section class="k" style="grid-column:span 1"><div class="tus" style="margin-bottom:8px"><h2>Dagelijkse uitgaven</h2><span><b>${eu0(u)}</b> <span class="sub">van ${eu0(b)}</span></span></div><p class="sub klein" style="margin-bottom:8px">${D.volN ? 'Voorstellen komen uit je gemiddelde. Tik om aan te passen.' : 'Tik op een categorie om een budget in te stellen.'}</p>
+<div class="g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start"><section class="k" style="grid-column:span 1"><div class="tus" style="margin-bottom:8px"><h2>Dagelijkse uitgaven</h2><span><b>${eu0(u)}</b> <span class="sub">van ${eu0(b)}</span></span></div><p class="sub klein" style="margin-bottom:8px">${D.volN ? 'Voorstellen komen uit je gemiddelde. Tik om aan te passen.' + (D.ink.length ? ` Jullie hebben ${eu0(D.vrijPm)} per maand te besteden.` : '') : 'Tik op een categorie om een budget in te stellen.'}</p>
 ${rij.map(r => { const f = r.b ? r.u / r.b : r.u > 0 && !r.o ? 1 : 0, w = r.b && f >= .9; return `<button class="bud" data-a="${r.o ? 'ga' : 'budget'}" data-v="${r.o ? 'lijst' : esc(r.c)}"><span class="tus"><b>${esc(r.c)}</b><span><b>${eu0(r.u)}</b> <span class="sub">${r.o ? '' : r.b ? 'van ' + eu0(r.b) : 'geen budget'}</span></span></span><span class="spoor" style="display:block"><i style="width:${Math.max(0, Math.min(100, f * 100))}%${w ? ';background:var(--oranje)' : ''}"></i></span><span class="klein ${w ? 'min' : 'sub'}">${r.o ? 'Tik om in te delen' : !r.b ? 'Tik om in te stellen' : r.u > r.b ? eu0(r.u - r.b) + ' over het budget' : 'Nog ' + eu0(r.b - r.u) + (w ? ', bijna op' : '')}${r.v && r.b ? ' <span class="sub" style="font-weight:400">(voorstel)</span>' : ''}</span></button>`; }).join('')}</section>
-<section class="k"><h2>Eenmalig in ${j}</h2><p class="sub klein">Telt niet mee in de budgetten</p>${e.slice(0, 12).map(txRij).join('') || '<p class="sub" style="padding-top:12px">Nog geen eenmalige uitgaven.</p>'}<div class="tus" style="margin-top:6px;padding-top:16px;border-top:2px solid var(--ink)"><b>Totaal</b><b>${eu0(-e.reduce((a, r) => a + r.m, 0))}</b></div></section></div>`;
+<section class="k"><h2>Eenmalig in ${j}</h2><p class="sub klein">Telt niet mee in de budgetten</p>${lijstje('eenm', e, 12, txRij, 'Nog geen eenmalige uitgaven.')}<div class="tus" style="margin-top:6px;padding-top:16px;border-top:2px solid var(--ink)"><b>Totaal</b><b>${eu0(-e.reduce((a, r) => a + r.m, 0))}</b></div></section></div>`;
   },
   jaar() {
     const js = [...new Set(D.per.map(p => p.jaar))], j = js.includes(jaar) ? jaar : js[js.length - 1], P = Array.from({ length: 12 }, (_, m) => D.per.filter(p => p.jaar === j && p.mnd === m)[0]);
@@ -652,6 +708,12 @@ function vastDialoog(key) {
   open_(`<h2>${esc(v.naam)}</h2><div class="veld"><label>Naam<input type="text" id="vn" maxlength="40" value="${esc(v.naam)}"></label><label>Hoe vaak<select id="vp">${[[0, 'Automatisch (' + (freq(v.p, v.vier) || 'onbekend').toLowerCase() + ')'], [1, 'Maandelijks'], [3, 'Per kwartaal'], [6, 'Per half jaar'], [12, 'Jaarlijks']].map(([w, t]) => `<option value="${w}"${v.wens === w ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div><div><h3>Laatste betalingen</h3>${l.slice(0, 6).map(r => `<div class="l"><span class="g">${datL(r.dn)}</span><b>${eu2(-r.m)}</b></div>`).join('')}</div><div class="rij"><button class="kn p" data-a="vastok" data-v="${esc(key)}">Opslaan</button><button class="kn" data-a="vastniet" data-v="${esc(key)}">Dit is geen vaste last</button><button class="kn" data-a="sluit">Annuleren</button></div>`);
 }
 
+function inkDialoog(key) {
+  const v = [...D.ink, ...D.inkLos].find(x => x.key === key); if (!v) return; const act = D.vast.filter(x => x.act.length), vast = D.ink.includes(v);
+  open_(`<h2>${esc(v.naam)}</h2><div class="veld"><label>Naam<input type="text" id="in" maxlength="40" value="${esc(v.naam)}"></label>${v.los ? '' : `<label>Hoe vaak<select id="ip">${[[0, v.p ? `Automatisch (${freq(v.p, v.vier).toLowerCase()})` : 'Kies hoe vaak'], [1, 'Maandelijks'], [3, 'Per kwartaal'], [6, 'Per half jaar'], [12, 'Jaarlijks']].map(([w, t]) => `<option value="${w}"${v.wens === w ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`}</div>
+<label>Wegstrepen tegen<select id="ib"><option value="">Niet wegstrepen</option>${act.map(x => `<option value="${esc(x.key)}"${v.doel === x ? ' selected' : ''}>${esc(x.naam)} (${eu0(x.pm)})</option>`).join('')}</select></label><div><h3>Laatste ontvangsten</h3>${v.rijen.slice(-6).reverse().map(r => regel(datL(r.dn), eu2(r.m))).join('')}</div><p class="min" id="wf" role="alert"></p><div class="rij"><button class="kn p" data-a="inkok" data-v="${esc(key)}">Opslaan</button>${vast ? `<button class="kn" data-a="inkuit" data-v="${esc(key)}">Dit is geen vast inkomen</button>` : ''}<button class="kn" data-a="sluit">Annuleren</button></div>`);
+}
+
 /* ---------- Bestanden laden ---------- */
 async function lees(f) { const b = new Uint8Array(await f.arrayBuffer()); let t = new TextDecoder('utf-8').decode(b); if (t.includes('\uFFFD')) t = new TextDecoder('windows-1252').decode(b); return t; }
 async function laden(files) {
@@ -695,13 +757,18 @@ const kiesBestand = (id) => { const i = $(id); i.value = ''; i.click(); };
 function nieuweCat(cb) { klaar = () => { const n = $('#cn').value.trim().replace(/\s+/g, ' ').slice(0, 24); if (!n) return; const alle = [...dagcats(S), ...VASTECATS, OPEN], b = alle.find(c => c.toLowerCase() === n.toLowerCase()); if (!b) S.cats.push(n); cb(b || n); }; open_('<h2>Nieuwe categorie</h2><label>Naam<input type="text" id="cn" maxlength="24" autocomplete="off" placeholder="Bijvoorbeeld: Kinderen"></label><div class="rij"><button class="kn p" data-a="ja">Opslaan</button><button class="kn" data-a="sluit">Annuleren</button></div>'); $('#cn').focus(); }
 const groepKies = (id, c) => { const o = D.open.find(x => x.id === id); if (!o) return; const u = zetCat(o.l.map(r => r.id), o.key, c, true); meld(`${toon(o.l[0].n)}: ${c}`, u); };
 const ACT = {
-  ga: v => { scherm = v; perI = null; max = 100; if (v === 'tx') zoek = { q: '', cat: '', per: '', jaar: '' }; sluit(); verversen(false); $('h1')?.focus({ preventScroll: true }); },
+  ga: v => { scherm = v; perI = null; open.clear(); max = 100; if (v === 'tx') zoek = { q: '', cat: '', per: '', jaar: '' }; sluit(); verversen(false); $('h1')?.focus({ preventScroll: true }); },
   laden: () => { if (echt) return meld('Stop eerst het voorbeeld.'); kiesBestand('#fcsv'); }, terug: () => kiesBestand('#fbak'),
   per: v => { perI = +v; if (perI >= D.per.length - 1) perI = null; verversen(); }, jr: v => { jaar = +v; verversen(); },
   sluit: () => sluit(), ja: () => { const k = klaar; klaar = null; if (k) k(); }, stopladen: () => { delete dlg.dataset.vast; sluit(); },
   klein: v => { const i = $('#kltot'), t = S.set.klein ? S.set.klein.tot : i && +i.value > 0 ? Math.round(+i.value * 100) : kleinTot; S.set.klein = { tot: t, wijze: v }; bewaar(); verversen(false); meld(mv(D.gokN, 'transactie', 'transacties') + ' ingedeeld'); },
   kleinuit: () => { kleinTot = S.set.klein.tot; delete S.set.klein; bewaar(); verversen(false); },
   gokzien: () => { ACT.ga('tx'); zoek.cat = GOK; verversen(false); },
+  alles: v => { open.has(v) ? open.delete(v) : open.add(v); verversen(); },
+  ink: v => inkDialoog(v),
+  inkok: v => { const oud = [...D.ink, ...D.inkLos].find(x => x.key === v), n = $('#in').value.trim(), p = +($('#ip')?.value || 0), b = $('#ib').value, o = { ...S.inko[v] }; if (n && n !== oud.naam) o.naam = n; if (p) o.p = p; else delete o.p; if (b !== (oud.doel?.key || '')) o.bij = b; if (!p && !oud.p) { $('#wf').textContent = 'Kies eerst hoe vaak je dit ontvangt.'; return; }; delete o.uit; S.inko[v] = o; bewaar(); sluit(); verversen(); },
+  inkuit: v => { S.inko[v] = { ...S.inko[v], uit: true }; bewaar(); sluit(); verversen(); },
+  inknieuw: () => open_(`<h2>Inkomen toevoegen</h2><p class="sub">Kies een afzender en geef daarna aan hoe vaak je dit ontvangt.</p><div>${D.inkLos.slice(0, 40).map(v => `<button class="l" data-a="ink" data-v="${esc(v.key)}"><span class="g">${esc(v.naam)}<br><span class="sub klein">${v.rijen.length} keer, laatst ${datL(v.laatst)}</span></span><b>${eu2(v.rijen[v.rijen.length - 1].m)}</b></button>`).join('') || '<p>Alle ontvangsten staan al in de lijst. Mist er iets, zoek het dan op bij Transacties en kies Salaris of Overige inkomsten.</p>'}</div><button class="kn" data-a="sluit">Sluiten</button>`),
   naarlijst: () => ACT.ga('lijst'), undo: () => { const u = terugdraai; $('#toast').hidden = true; if (u) u(); },
   kies: (v, b) => groepKies(b.dataset.id, v),
   anders: (v, b) => { const o = D.open.find(x => x.id === b.dataset.id); if (o) catKiezer(esc(toon(o.l[0].n)), null, c => { sluit(); groepKies(o.id, c); }); },
