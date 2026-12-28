@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<!-- Deze regel blokkeert elk contact met andere websites -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M9ZQAFjs5X5P7X1StXETfe13r1csexr2GwDxzTSYI3I='; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Huishouden">
+<meta name="theme-color" content="#EEF2F1">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<title>Huishouden</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<!-- Lettertype Figtree, SIL Open Font License 1.1, https://github.com/erikdkennedy/figtree -->
+<style>@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2')}
+:root{--ink:#14302D;--grijs:#4C6662;--groen:#0F5F59;--mid:#3F8F86;--licht:#BFE3DC;--grond:#EEF2F1;--lijn:#DDE6E4;--oranje:#E08A35;--oranjetekst:#A3480B;--zand:#FBE6CC;--blauw:#8FB4D9;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--grond);color:var(--ink);font:16px/1.4 Figtree,-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #2F7FD1;outline-offset:2px}
+#app{display:flex;height:100vh;height:100dvh}
+nav{width:216px;flex:none;padding:calc(28px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:6px;background:var(--ink);color:#fff;overflow:auto}
+.logo{font-size:20px;font-weight:700;padding:0 12px 20px}
+nav button{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:46px;flex:none;padding:0 12px;border:0;border-radius:10px;background:none;color:#DCE9E6;font-weight:500;text-align:left}
+nav button[aria-current]{background:var(--licht);color:var(--ink);font-weight:600}
+nav .tel{background:#F2B36B;color:var(--ink);font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px}
+nav .rek{flex:1;min-height:8px}
+nav .voet{padding:12px 12px 0;font-size:14px;color:#B5CCC7;display:flex;flex-direction:column;gap:3px}
+nav .voet b{color:#fff;font-weight:600}
+main{flex:1;min-width:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(28px + env(safe-area-inset-top)) calc(32px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) 32px}
+.in{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;min-height:58px}
+h1{margin:0;font-size:28px;line-height:1.2;font-weight:700}h2{margin:0;font-size:19px}h3{margin:0;font-size:16px}p{margin:0}
+.sub{color:var(--grijs)}.klein{font-size:15px}
+.rij{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tus{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+.k{background:#fff;border-radius:18px;padding:22px 24px}
+.kn{min-height:46px;padding:0 18px;border-radius:12px;font-weight:600;border:1px solid #9DB5B0;background:#fff}
+.kn.p{border-color:var(--groen);background:var(--groen);color:#fff}
+.kn.r{border-color:#C98B63;color:var(--oranjetekst)}
+.kn:disabled{opacity:.45}
+.kn.pijl{padding:0;width:46px;font-size:20px}
+.groot{font-size:60px;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:var(--groen)}
+.min{color:var(--oranjetekst)!important}.plus{color:var(--groen)}
+.balk{display:flex;gap:3px;height:34px;border-radius:7px;overflow:hidden}
+.balk i{min-width:3px}
+.leg{display:flex;flex-wrap:wrap;gap:14px 34px;justify-content:space-between;font-size:15px}
+.leg div{display:flex;gap:8px}.leg i,.stip{width:12px;height:12px;margin-top:5px;border-radius:3px;flex:none;display:inline-block}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.stat{padding:16px 24px}.stat b{display:block;font-size:28px;line-height:1.25}
+.l{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:9px 0;border:0;border-bottom:1px solid var(--lijn);background:none;text-align:left}
+.l:last-child{border-bottom:0}.l>.g{flex:1;min-width:0;overflow-wrap:anywhere}.l b{font-weight:600;white-space:nowrap}.l .dat{width:66px;flex:none;color:var(--grijs)}
+.ban{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:60px;padding:10px 24px;border:0;border-radius:18px;background:var(--zand);text-align:left}
+.ban.b{background:#DCE8F5}
+.spoor{height:16px;border-radius:8px;background:#E1EAE8;overflow:hidden;margin:8px 0 6px}.spoor i{display:block;height:100%;background:var(--mid);border-radius:8px}
+.bud{display:block;width:100%;padding:8px 0;border:0;background:none;text-align:left}
+table{width:100%;border-collapse:separate;border-spacing:0}
+th,td{padding:0 4px;height:42px;text-align:right;border-bottom:1px solid var(--lijn);font-weight:400}
+th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:last-child{padding-right:0}
+thead th{font-size:14px;font-weight:500;color:var(--grijs);height:36px}tbody th{font-weight:600}
+tfoot th,tfoot td{font-weight:700;border-bottom:0}
+tr.tik{cursor:pointer}.links{text-align:left!important}
+.kaal{border:0;background:none;padding:0;min-height:42px;font-weight:600;text-align:left;width:100%}
+.jr{font-size:14px;min-width:690px}.jr th,.jr td{height:33px}.jr .kaal{min-height:33px}.jr td .kaal{font-weight:400;text-align:right}.jr tfoot .s th,.jr tfoot .s td{font-weight:500;color:var(--grijs)}
+.schuif{overflow-x:auto}
+.staven{display:flex}.staven>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;color:var(--grijs)}.staven .s{height:130px;display:flex;align-items:flex-end;gap:4px}.staven .s i{width:clamp(7px,1.7vw,20px);border-radius:4px 4px 0 0}
+input[type=text],input[type=password],input[type=search],input[type=number],select{min-height:46px;padding:0 14px;border:1px solid #9DB5B0;border-radius:12px;background:#fff;width:100%;font-size:16px}
+label{display:block;font-weight:600}label>input,label>select{margin-top:6px;font-weight:400}
+.veld{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+dialog{border:0;border-radius:20px;padding:0;width:min(600px,calc(100vw - 32px));max-height:min(86vh,86dvh);color:var(--ink);background:#fff}
+dialog::backdrop{background:rgba(20,48,45,.45)}
+.dl{padding:26px 28px;display:flex;flex-direction:column;gap:18px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.vink{display:flex;align-items:center;gap:12px;font-weight:500;min-height:44px}.vink input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--groen)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:16px;background:var(--ink);color:#fff;border-radius:14px;padding:8px 10px 8px 20px;min-height:54px;max-width:calc(100vw - 32px);z-index:5}
+#toast[hidden]{display:none}#toast button{min-height:44px;border:0;border-radius:10px;padding:0 14px;background:#2C524D;color:#fff;font-weight:600}
+.leeg{text-align:center;padding:52px 28px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.voort{height:10px;border-radius:5px;background:#D6E2DF;overflow:hidden}.voort i{display:block;height:100%;background:var(--groen)}
+details summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+@media (max-width:900px){
+#app{flex-direction:column-reverse}
+nav{width:auto;flex-direction:row;gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));overflow-x:auto}
+nav .logo,nav .voet,nav .rek{display:none}nav button{flex:1 0 auto;justify-content:center;font-size:15px}
+main{padding:calc(20px + env(safe-area-inset-top)) 20px 28px}
+}
+@media (max-width:640px){.g2,.g3{grid-template-columns:minmax(0,1fr)}.groot{font-size:46px}.k{padding:18px}.hide{display:none}.stat b{font-size:24px}}
+</style>
+</head>
+<body>
+<div id="app"><nav aria-label="Schermen"></nav><main></main></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="fcsv" hidden multiple accept=".csv,text/csv,text/comma-separated-values,text/plain,application/csv,application/vnd.ms-excel">
+<input type="file" id="fbak" hidden accept=".json,application/json,text/plain">
+<script>
+'use strict';
+/* ---------- Datums en bedragen ---------- */
+const DAG = 864e5;
+const MND = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+const dnr = iso => Math.round(Date.parse(iso + 'T00:00:00Z') / DAG);
+const iso = n => new Date(n * DAG).toISOString().slice(0, 10);
+const dim = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+const mk = (y, m, d) => { y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return Math.round(Date.UTC(y, m, Math.min(d, dim(y, m))) / DAG); };
+const ymd = n => { const d = new Date(n * DAG); return [d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()]; };
+const plusM = (n, k, dom) => { const [y, m, d] = ymd(n); return mk(y, m + k, dom || d); };
+const median = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : 0; };
+
+/* ---------- Categorieën ---------- */
+const DAGCATS = ['Boodschappen','Uit eten','Vervoer','Kleding','Huis en tuin','Gezondheid','Vrije tijd','Overig'];
+const VAST = 'Vaste lasten', EENM = 'Eenmalig', SAL = 'Salaris', INK = 'Overige inkomsten', SPAAR = 'Sparen', EIGEN = 'Eigen overboeking', OPEN = 'Nog in te delen';
+const VASTECATS = [VAST, EENM, SAL, INK, SPAAR, EIGEN];
+const dagcats = S => [...DAGCATS.slice(0, -1), ...S.cats, 'Overig'];
+const soort = c => c === SAL || c === INK ? 'in' : c === SPAAR ? 'spaar' : c === EIGEN ? 'eigen' : c === VAST ? 'vast' : c === EENM ? 'eenm' : 'dag';
+
+const leeg = () => ({ v: 1, accounts: {}, tx: [], rules: {}, budgets: {}, vast: {}, cats: [], set: { start: 'auto', grens: 25000 }, lastImport: null, lastBackup: null });
+
+/* ---------- CSV lezen ---------- */
+function csvRijen(t) {
+  t = t.replace(/^\uFEFF/, '');
+  const kop = t.slice(0, (t.indexOf('\n') + 1 || t.length + 1) - 1);
+  const tel = c => kop.split(c).length;
+  const sep = [';', ',', '\t'].sort((a, b) => tel(b) - tel(a))[0];
+  const uit = []; let r = [], v = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { v += '"'; i++; } else q = false; } else v += c; }
+    else if (c === '"') q = true;
+    else if (c === sep) { r.push(v); v = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; r.push(v); v = ''; if (r.some(x => x.trim())) uit.push(r); r = []; }
+    else v += c;
+  }
+  r.push(v); if (r.some(x => x.trim())) uit.push(r);
+  return uit;
+}
+function centen(s) {
+  s = String(s || '').replace(/[^\d,.\-+]/g, ''); if (!/\d/.test(s)) return null;
+  const neg = s.includes('-'); s = s.replace(/[-+]/g, '');
+  const p = Math.max(s.lastIndexOf(','), s.lastIndexOf('.'));
+  let h = s, d = '';
+  if (p >= 0 && s.length - p - 1 <= 2) { h = s.slice(0, p); d = s.slice(p + 1); }
+  const n = parseInt(h.replace(/\D/g, '') || '0', 10) * 100 + parseInt((d + '00').slice(0, 2), 10);
+  return neg ? -n : n;
+}
+function leesDatum(s) {
+  s = String(s || '').trim(); let m, r = null;
+  if ((m = s.match(/^(\d{4})[-/]?(\d{2})[-/]?(\d{2})/))) r = [m[1], m[2], m[3]];
+  else if ((m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/))) r = [m[3], m[2].padStart(2, '0'), m[1].padStart(2, '0')];
+  if (!r) return null; const d = r.join('-'); const n = dnr(d);
+  return Number.isFinite(n) && iso(n) === d ? d : null;
+}
+const normIban = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function hash(s) {
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+function leesING(tekst, bestand) {
+  const rijen = csvRijen(tekst); if (!rijen.length) return { fout: 'Dit bestand is leeg.' };
+  const kop = rijen[0].map(x => x.trim().toLowerCase());
+  const vind = (...re) => { for (const r of re) { const i = kop.findIndex(k => r.test(k)); if (i >= 0) return i; } return -1; };
+  const K = {
+    d: vind(/^datum/, /^date/), n: vind(/^naam/, /^name/, /^omschrijving/, /^description/), a: vind(/^rekening$/, /^account$/),
+    c: vind(/^tegenrekening/, /^counterparty/), k: vind(/^code$/), ab: vind(/^af.?bij/, /^debit/), m: vind(/^bedrag/, /^amount/),
+    t: vind(/^mutatie/, /^transaction type/), x: vind(/^mededeling/, /^notification/), rn: vind(/^rekening naam/, /^account name/)
+  };
+  if (K.m < 0 && kop.some(k => /saldo|balance/.test(k))) return { fout: 'Dit is een saldo-overzicht. Kies bij ING puntkommagescheiden CSV.' };
+  if (K.d < 0 || K.n < 0 || K.a < 0 || K.m < 0 || K.ab < 0) return { fout: 'Dit lijkt geen transactiebestand van ING. Kies bij ING puntkommagescheiden CSV.' };
+  const tx = [], teller = {}; let mis = 0;
+  const g = (r, i) => i < 0 ? '' : (r[i] || '').trim().replace(/\s+/g, ' ');
+  for (const r of rijen.slice(1)) {
+    const d = leesDatum(g(r, K.d)), m0 = centen(g(r, K.m)), a = normIban(g(r, K.a)), ab = g(r, K.ab).toLowerCase();
+    if (!d || m0 === null || !a || !/^(af|bij|debit|credit)/.test(ab)) { mis++; continue; }
+    const m = /^(af|debit)/.test(ab) ? -Math.abs(m0) : Math.abs(m0);
+    const t = { d, n: g(r, K.n), a, c: normIban(g(r, K.c)), k: g(r, K.k).toUpperCase(), m, t: g(r, K.t), x: g(r, K.x) };
+    const basis = [a, d, m, t.n, t.c, t.x].join('|'); teller[basis] = (teller[basis] || 0) + 1;
+    t.id = hash(basis) + '-' + teller[basis]; tx.push(t);
+  }
+  if (!tx.length) return { fout: mis ? 'Geen enkele regel was leesbaar.' : 'Er staan geen transacties in dit bestand.' };
+  // Periode staat vaak in de bestandsnaam: ..._01-11-2025_28-12-2026.csv
+  const per = [...String(bestand || '').matchAll(/(\d{2}-\d{2}-\d{4}|\d{4}-\d{2}-\d{2})/g)].map(m => leesDatum(m[1])).filter(Boolean).sort();
+  const rek = {};
+  for (const t of tx) { const q = rek[t.a] = rek[t.a] || { van: t.d, tot: t.d, n: 0, spaar: K.rn >= 0 }; q.n++; if (t.d < q.van) q.van = t.d; if (t.d > q.tot) q.tot = t.d; }
+  if (per.length >= 2) for (const q of Object.values(rek)) { if (per[0] < q.van) q.van = per[0]; if (per[per.length - 1] > q.tot) q.tot = per[per.length - 1]; }
+  return { tx, rek, mis };
+}
+function voegDekking(lijst, van, tot) {
+  const l = [...lijst, [van, tot]].sort((a, b) => a[0] < b[0] ? -1 : 1), uit = [];
+  for (const [v, t] of l) { const z = uit[uit.length - 1]; if (z && dnr(v) - dnr(z[1]) <= 7) { if (t > z[1]) z[1] = t; } else uit.push([v, t]); }
+  return uit;
+}
+function voegToe(S, res) {
+  const heb = new Set(S.tx.map(t => t.id)); let nieuw = 0, dubbel = 0;
+  for (const t of res.tx) { if (heb.has(t.id)) { dubbel++; continue; } heb.add(t.id); S.tx.push(t); nieuw++; }
+  for (const [a, q] of Object.entries(res.rek)) { const r = S.accounts[a]; if (r) r.dek = voegDekking(r.dek || [], q.van, q.tot); }
+  return { nieuw, dubbel };
+}
+
+/* ---------- Namen herkennen ---------- */
+const TUSSEN = /PAYPAL|MOLLIE|ADYEN|BUCKAROO|STRIPE|DERDENGELDEN|KLARNA|RIVERTY|AFTERPAY|BILLINK|MULTISAFEPAY|PAY\.NL|WORLDPAY|WORLDLINE|IDEAL/;
+const isTikkie = t => /TIKKIE/i.test(t.n) || /\bTIKKIE\b/i.test(t.x);
+function naamNorm(n) {
+  let s = n.toUpperCase().replace(/^(BCK|CCV|SUMUP|SUM|ZETTLE_?|IZ|SQ|SP|NYX|PAY\.NL|LS|TERMINAL)\s*[*_]\s*/, '');
+  s = s.replace(/\b(NLD|NL|BEL|DEU)\s*$/, '').replace(/[*_]/g, ' ').replace(/\b(B\.?V\.?|N\.?V\.?)(?=\s|$)/g, '').replace(/\b[A-Z]*\d[A-Z\d]*\b/g, ' ').replace(/[^A-Z&'.À-Ý -]/g, ' ').replace(/\s+/g, ' ').trim();
+  return s || n.toUpperCase().trim() || 'ONBEKEND';
+}
+function sleutel(t) {
+  if (isTikkie(t)) return 'T:' + t.id;
+  const s = naamNorm(t.n); if (TUSSEN.test(s)) return s + ' ' + (Math.abs(t.m) / 100).toFixed(2);
+  return s;
+}
+const toon = n => {
+  const s = n.replace(/^(BCK|CCV|SumUp|ZETTLE_?|SQ|IZ)\s*[*_]\s*/i, '').replace(/\s+(NLD|NL)\s*$/, '').trim();
+  return s === s.toUpperCase() && s.length > 4 ? s.toLowerCase().replace(/(^|[\s\-./'&])([a-zà-ý])/g, (_, a, b) => a + b.toUpperCase()).replace(/\bB\.V\.?/gi, 'B.V.').replace(/\bBv\b/g, 'BV') : (s || 'Onbekend');
+};
+const w = s => new RegExp('(^|[^A-Z])(' + s + ')(?![A-Z])');
+const VASTWOORD = [
+  w("VATTENFALL|ESSENT|ENECO|GREENCHOICE|ENERGIEDIRECT.*|OXXIO|VANDEBRON|ENGIE|TIBBER|ZONNEPLAN|INNOVA ENERGIE|UNITED CONSUMERS|NEXT ENERGY|(BUDGET|PURE|FRANK|ANWB|COOLBLUE|DELTA|OM|EASY|ESSENT|HEGG|MEGA|POWERPEERS)\\s?(ENERG[A-Z]*)?ENERG[A-Z]*|STEDIN|LIANDER|ENEXIS"),
+  w('VITENS|EVIDES|DUNEA|PWN|WMD|WML|BRABANT WATER|OASEN|WATERNET|WATERBEDRIJF.*|WATERSCHAP.*|HOOGHEEMRAADSCHAP.*|WETTERSKIP.*|GBLT|BSGR|BSGW|BGHU|COCENSUS|SVHW|SABEWA|GBTWENTE|BELASTINGSAMENWERKING.*|REGIONALE BELASTING.*|GEMEENTE.*'),
+  w('KPN|VODAFONE.*|ZIGGO|VODAFONEZIGGO.*|ODIDO|T-MOBILE.*|SIMYO|LEBARA|BEN NEDERLAND|YOUFONE|HOLLANDSNIEUWE|SIMPEL.*|DELTA FIBER.*|TELE|CAIWAY|BUDGET (MOBIEL|THUIS|ALLES IN).*|ONLINE\\.NL'),
+  w('ZILVEREN KRUIS.*|VGZ|CZ|CZ GROEP|MENZIS|DSW|ONVZ|ASR|A\\.S\\.R\\.?.*|INTERPOLIS|CENTRAAL BEHEER.*|UNIVE|UNIVÉ|OHRA|FBTO|DITZO|AEGON|NATIONALE.NEDERLANDEN.*|NN|ALLIANZ.*|INSHARED|DELA|MONUTA|YARDEN|ARDANTA|REAAL|ACHMEA.*|DE GOUDSE|KLAVERBLAD|STAD HOLLAND.*|ZORG EN ZEKERHEID|SALLAND.*|JUST|PROMOVENDUM|BESURED|ANWB (VERZEKER.*|LEDEN.*|WEGENWACHT.*)'),
+  /VERZEKERING|HYPOTHE|HUURINCASSO|\bHUUR\b|OBVION|FLORIUS|WOONSTICHTING|WOONCORPORATIE|WONINGSTICHTING|YMERE|VESTEDA|\bVVE\b|VERENIGING VAN EIGENAAR|PRIVATE ?LEASE|KINDEROPVANG|KINDERDAGVERBLIJF|DIENST UITVOERING ONDERWIJS|ORANJEPAKKET|BETAALPAKKET|KOSTEN .*REKENING/,
+  /SPOTIFY|NETFLIX|VIDEOLAND|DISNEY ?(PLUS|\+)|\bHBO\b|VIAPLAY|YOUTUBE ?PREMIUM|DPG MEDIA|MEDIAHUIS|DAGBLAD|VOLKSKRANT|BASIC.?FIT|SPORTCITY|ANYTIME FITNESS|FIT ?FOR ?FREE|TRAINMORE|SPORTSCHOOL|FITNESS|LOTERIJ|SWAPFIETS/
+];
+const JAARLIJKS = /GEMEENTE|WATERSCHAP|HOOGHEEMRAAD|WETTERSKIP|BELASTING|GBLT|BSG|BGHU|COCENSUS|SVHW|SABEWA|VERZEKER|ANWB|DELA|MONUTA|INTERPOLIS|CENTRAAL BEHEER|UNIV|OHRA|FBTO|INSHARED|ALLIANZ|A\.?S\.?R|NATIONALE/;
+const DAGWOORD = [
+  ['Boodschappen', w("ALBERT HEIJN.*|AH|AH TO GO|JUMBO.*|LIDL|ALDI|PLUS|DIRK.*|DEKAMARKT|DEKA|HOOGVLIET|VOMAR|SPAR|COOP|POIESZ|NETTORAMA|BONI|JAN LINDERS|PICNIC.*|CRISP|EKOPLAZA|ODIN|MCD|DAGWINKEL|GALL|GALL & GALL|MARQT|FLINK|BUTLON|MAKRO|SLIGRO|HANOS|SUPERMARKT|BOODSCHAPPEN")],
+  ['Uit eten', /RESTAURANT|EETCAFE|EETHUIS|\bCAF[EÉ]\b|MC ?DONALD|BURGER KING|\bKFC\b|SUBWAY|DOMINO.?S|NEW YORK PIZZA|THUISBEZORGD|TAKEAWAY|UBER ?EATS|DELIVEROO|STARBUCKS|PIZZERIA|CAFETARIA|SNACKBAR|LUNCHROOM|BISTRO|BRASSERIE|GRILLROOM|SUSHI|IJSSALON|\bFEBO\b|LA PLACE|VAN DER VALK|HORECA|SMULLERS|BAGELS|\bTAPAS\b|SHOARMA|KEBAB/],
+  ['Vervoer', w("SHELL|BP|ESSO|TOTALENERGIES|TOTAL|TEXACO|TINQ|TANGO|TAMOIL|GULF|FIREZONE|ARGOS|AVIA|NS|NS GROEP|NS REIZIGERS|NS-.*|OV-?CHIPKAART|OVPAY|TRANSLINK.*|GVB|RET|HTM|ARRIVA|CONNEXXION|TRANSDEV|QBUZZ|KEOLIS|FLIXBUS|Q-?PARK|PARK.?MOBILE|YELLOWBRICK|EASYPARK|INTERPARKING|APCOA|FASTNED|ALLEGO|KWIK-?FIT|EUROMASTER|HALFORDS|APK|UBER|BOLT|GREENWHEELS|ANWB")],
+  ['Vervoer', /PARKEER|PARKEREN|PARKING|GARAGE(?!BOX)|AUTOBEDRIJF|AUTOSERVICE|WASSTRAAT|CARWASH|TANKSTATION|LAADPAAL/],
+  ['Kleding', w("ZARA|H ?& ?M|HENNES.*|C ?& ?A|PRIMARK|WE FASHION|ZALANDO.*|ABOUT YOU.*|VINTED|NIKE|ADIDAS|SCAPINO|VAN HAREN|OMODA|WEHKAMP|ZEEMAN|BRISTOL|JACK & JONES|MS MODE|NELSON|ZIENGS|TERSTAL|WIBRA|MANGO|UNIQLO|BIJENKORF|THE STING|SHOEBY|ASOS|SHEIN")],
+  ['Kleding', /SCHOENEN|KLEDING|\bMODE\b/],
+  ['Huis en tuin', w("IKEA|GAMMA|PRAXIS|KARWEI|HORNBACH|HUBO|INTRATUIN|WELKOOP|BOERENBOND|ACTION|HEMA|BLOKKER|XENOS|KWANTUM|LEEN BAKKER|JYSK|TOOLSTATION|COOLBLUE|MEDIA ?MARKT|BCC|EP:?|FLYING TIGER.*|SOSTRENE.*|CASA|GROENRIJK|DILLE.*")],
+  ['Huis en tuin', /TUINCENTRUM|BOUWMARKT|MEUBEL|BEDDEN|\bWONEN\b/],
+  ['Gezondheid', /APOTHEEK|\bETOS\b|KRUIDVAT|TREKPLEISTER|TANDARTS|HUISARTS|FYSIO|DROGIST|HANS ANDERS|PEARLE|SPECSAVERS|EYE WISH|KAPPER|KAPSALON|BARBER|HOLLAND & BARRETT|INFOMEDICS|\bFAMED\b|ZIEKENHUIS|MEDISCH CENTRUM|OPTICIEN/],
+  ['Vrije tijd', /\bPATH[EÉ]\b|KINEPOLIS|\bVUE\b|BIOSCOOP|EFTELING|WALIBI|TICKETMASTER|EVENTIM|TICKETSWAP|MUSEUM|THEATER|DECATHLON|INTERSPORT|\bBRUNA\b|STEAM(GAMES|POWERED)|PLAYSTATION|NINTENDO|ZWEMBAD|DIERENTUIN|DIERENPARK|BOOKING\.COM|AIRBNB|TRANSAVIA|\bKLM\b|RYANAIR|EASYJET|CORENDON|\bTUI\b|SUNWEB|LANDAL|CENTER PARCS|ROOMPOT|\bHOTEL\b|\bCAMPING\b|INTERTOYS|TOP ?1 ?TOYS|PRIMERA/],
+  ['Overig', /\bBOL\.COM\b|^BOL\b|AMAZON|ALIEXPRESS|\bTEMU\b|POSTNL|\bDHL\b/]
+];
+const PINWOORD = [['Boodschappen', /BAKKER|SLAGER|GROENTE|SLIJTERIJ|KAAS|VISHANDEL|TOKO|\bMARKT\b/]];
+
+function herken(t) {
+  const N = naamNorm(t.n), pin = /^(BA|GM|PK)$/.test(t.k) || /betaalautomaat|payment terminal/i.test(t.t), alles = N + ' ' + t.x.toUpperCase();
+  if (t.m > 0) {
+    if (/\b(SALARIS|SALARY|LOON|VERLONING|SALARISBETALING|NETTOLOON)\b/.test(alles) || /^UWV\b/.test(N)) return SAL;
+    if (/BELASTINGDIENST|TOESLAG|KINDERBIJSLAG|SOCIALE VERZEKERINGSBANK|^SVB\b/.test(alles)) return INK;
+    if (/\bRENTE\b/.test(N)) return INK;
+    if (t.m >= 30000) return null; // kan salaris zijn: liever vragen
+  }
+  if (/^GM$|^PK$/.test(t.k) || /geldautomaat|cash machine/i.test(t.t)) return 'Overig';
+  if (isTikkie(t)) return null;
+  if (t.m < 0 && /DEGIRO|FLATEX|BRAND NEW DAY|MEESMAN|ING BELEGGEN|PEAKS|BUX/.test(N)) return SPAAR;
+  if (!pin && (VASTWOORD.some(r => r.test(N)) || (/BELASTINGDIENST/.test(N) && /MOTORRIJTUIG|\bMRB\b/.test(alles)))) return VAST;
+  for (const [c, r] of DAGWOORD) if (r.test(N)) return c;
+  if (pin) for (const [c, r] of PINWOORD) if (r.test(N)) return c;
+  if (TUSSEN.test(N)) for (const [c, r] of [[VAST, VASTWOORD[5]], ...DAGWOORD.filter(q => q[0] !== 'Vervoer')]) if (r.test(t.x.toUpperCase())) return c;
+  return null;
+}
+
+/* ---------- Vaste lasten: reeksen ---------- */
+const KLASSE = [[1, 24, 38], [3, 82, 101], [6, 170, 196], [12, 345, 386]];
+const klasse = g => { const k = KLASSE.find(([, a, b]) => g >= a && g <= b); return k ? k[0] : 0; };
+const SPELING = { 1: 12, 3: 20, 6: 25, 12: 35 };
+function reeksen(rs, bekend, wens, eindVan, eind, begin) {
+  const uit = [];
+  if (wens) uit.push({ p: wens, r: rs });
+  else {
+    const L = [];
+    for (const r of rs) {
+      let best = null, bs = 1e9;
+      for (const s of L) {
+        const z = s.r[s.r.length - 1], g = r.dn - z.dn, q = r.m / z.m; let k = klasse(g);
+        if (s.p && k !== s.p) k = s.p === 1 && g > 50 && g < 70 ? 1 : 0;
+        if (!k) continue;
+        const los = bekend || r.ic; if (q > (los ? 1.7 : 1.18) || q < (los ? .58 : .85)) continue;
+        const sc = Math.abs(Math.log(q)) + (s.p ? 0 : .05); if (sc < bs) { bs = sc; best = [s, k]; }
+      }
+      if (best) { best[0].r.push(r); best[0].p = best[1]; } else L.push({ p: 0, r: [r] });
+    }
+    for (const s of L) {
+      const n = s.r.length, ic = s.r.every(r => r.ic);
+      if (!s.p) continue;
+      if (!bekend) {
+        if (s.r.some(r => r.pin)) continue;
+        if (n < (s.p === 1 ? 3 : ic ? 2 : 3)) continue;
+        const a = s.r[0].dn, b = s.r[n - 1].dn, inb = rs.filter(r => r.dn >= a && r.dn <= b).length; if (n / inb < .4) continue;
+      }
+      uit.push(s);
+    }
+    if (bekend && !uit.length) {
+      const z = rs[rs.length - 1], oud = eindVan(z) - z.dn;
+      if (oud <= 40 && z.dn - begin > 45) uit.push({ p: 1, r: [z], gok: true });
+      else if (JAARLIJKS.test(z.key)) uit.push({ p: 12, r: [z], gok: true });
+    }
+  }
+  for (const s of uit) {
+    const z = s.r[s.r.length - 1], v = s.r[s.r.length - 2];
+    const g4 = s.p === 1 && s.r.length >= 5 && s.r.slice(-5).every((r, i, a) => !i || r.dn - a[i - 1].dn === 28);
+    s.vier = g4; s.bedrag = -z.m; s.vorig = v ? -v.m : null; s.laatst = z.dn; s.eerst = s.r[0].dn;
+    s.pm = g4 ? Math.round(s.bedrag * 13 / 12) : Math.round(s.bedrag / s.p);
+    const dom = median(s.r.slice(-4).map(r => ymd(r.dn)[2])), zd = ymd(z.dn)[2];
+    s.volg = g4 ? z.dn + 28 : plusM(z.dn, s.p, Math.abs(dom - zd) <= 5 ? dom : zd);
+    const gr = SPELING[s.p] || 20; s.stopOp = s.volg + gr;
+    s.stop = s.stopOp < eindVan(z) || s.volg + (g4 ? 28 : s.p * 30.5) + gr < eind;
+    s.nieuw = s.eerst - begin > 45 && !(s.p > 1 && s.eerst - begin < s.p * 31);
+  }
+  return uit;
+}
+
+/* ---------- Alles doorrekenen ---------- */
+function reken(S, vandaag) {
+  const own = new Set(Object.keys(S.accounts)), spa = new Set(Object.keys(S.accounts).filter(a => S.accounts[a].type === 'spaar'));
+  const rs = S.tx.map(t => ({ ...t, dn: dnr(t.d), key: sleutel(t), pin: t.k === 'BA', ic: t.k === 'IC' || /incasso|direct debit/i.test(t.t) })).sort((a, b) => a.dn - b.dn);
+  const D = { rs, dag: dagcats(S), leeg: !rs.length }; if (D.leeg) return D;
+  const begin = D.begin = rs[0].dn, eind = D.eind = Math.max(...rs.map(r => r.dn));
+  const eA = {}; rs.forEach(r => eA[r.a] = r.dn);
+  for (const [a, q] of Object.entries(S.accounts)) { const l = (q.dek || []).slice(-1)[0]; if (l && eA[a]) eA[a] = Math.max(eA[a], Math.min(dnr(l[1]), eind)); }
+  const eindVan = r => eA[r.a];
+  for (const r of rs) {
+    const regel = (r.m > 0 && S.rules[r.key + '|+']) || S.rules[r.key]; r.auto = true;
+    if (r.cat) { r.auto = false; continue; }
+    if (spa.has(r.a)) r.cat = r.m > 0 && /rente|interest/i.test(r.n + r.x + r.t) ? INK : EIGEN;
+    else if (own.has(r.c)) r.cat = spa.has(r.c) ? SPAAR : EIGEN;
+    else if (regel && !(r.m < 0 && soort(regel) === 'in')) { r.cat = regel; r.geleerd = true; }
+    else if (/spaarrekening|savings account|oranje spaar/i.test(r.n + ' ' + r.x) && !r.pin) r.cat = SPAAR;
+    else r.cat = herken(r);
+  }
+  // vaste lasten
+  const groep = new Map();
+  for (const r of rs) if (r.m < 0 && !spa.has(r.a) && (!r.cat || r.cat === VAST)) { if (!groep.has(r.key)) groep.set(r.key, []); groep.get(r.key).push(r); }
+  D.vast = [];
+  for (const [key, l] of groep) {
+    const kv = l.filter(r => r.cat === VAST), bekend = kv.length > 0, o = S.vast[key] || {};
+    if (key.startsWith('T:') && !bekend) continue;
+    const se = reeksen(l, bekend, o.p, eindVan, eind, begin); if (!se.length) continue;
+    for (const s of se) for (const r of s.r) if (!r.cat) r.cat = VAST;
+    const act = se.filter(s => !s.stop), z = l[l.length - 1];
+    D.vast.push({ key, naam: o.naam || toon(z.n), se, act, pm: act.reduce((a, s) => a + s.pm, 0), wens: o.p || 0, laatst: z.dn, p: (act[0] || se[0]).p, vier: (act[0] || se[0]).vier, gok: (act[0] || se[0]).gok });
+  }
+  D.vast.sort((a, b) => b.pm - a.pm);
+  // grote uitgaven zijn eenmalig
+  for (const r of rs) if (r.auto && r.cat && soort(r.cat) === 'dag' && r.cat !== 'Boodschappen' && r.m <= -S.set.grens) r.cat = EENM;
+  // perioden
+  const sal = rs.filter(r => r.cat === SAL && r.m > 0), D0 = { dag: 1, bron: 'maand' };
+  if (S.set.start !== 'auto') { D0.dag = +S.set.start; D0.bron = 'vast'; }
+  else if (sal.length) {
+    const rec = sal.filter(r => r.dn > sal[sal.length - 1].dn - 190), gr = {}; const mx = Math.max(...rec.map(r => r.m));
+    rec.filter(r => r.m > mx * .2).forEach(r => (gr[r.key] = gr[r.key] || []).push(r.dn));
+    const l = Object.values(gr), vast = l.filter(a => a.length > 1 && median(a.slice(1).map((d, i) => d - a[i])) >= 29);
+    if (vast.length) { D0.dag = Math.min(...vast.map(a => median(a.map(d => ymd(d)[2])))); D0.bron = 'salaris'; }
+    else if (l.length && !l.some(a => a.length > 1)) { D0.dag = Math.min(...l.map(a => ymd(a[0])[2])); D0.bron = 'salaris'; }
+  }
+  D.start = D0;
+  const grens = (y, m) => { const nom = mk(y, m, D0.dag); if (D0.bron !== 'salaris') return nom; const h = sal.find(r => r.dn >= nom - 5 && r.dn <= nom + 4 && r.m >= 30000); return h ? h.dn : nom; };
+  let [y, m] = ymd(begin); m -= 1; D.per = [];
+  for (let i = 0; i < 1200; i++, m++) {
+    const van = grens(y, m), tot = grens(y, m + 1) - 1; if (van > eind) break; if (tot < begin) continue;
+    const mid = ymd(D0.dag > 15 ? mk(y, m + 1, 1) : mk(y, m, 1));
+    D.per.push({ i: D.per.length, van, tot, jaar: mid[0], mnd: mid[1], vol: van >= begin - 3 && tot <= eind });
+  }
+  let pi = 0; for (const r of rs) { while (pi < D.per.length - 1 && r.dn > D.per[pi].tot) pi++; r.pi = pi; }
+  for (const p of D.per) Object.assign(p, { ink: 0, vast: 0, dag: 0, eenm: 0, spaar: 0, cats: {} });
+  for (const r of rs) {
+    const p = D.per[r.pi], c = r.cat, s = c ? soort(c) : r.m > 0 ? 'in' : 'dag'; r.s = s;
+    if (s === 'eigen') continue; if (s === 'spaar') { if (!spa.has(r.a)) p.spaar -= r.m; continue; }
+    if (s === 'in') p.ink += r.m; else { p[s] -= r.m; const n = c || OPEN; p.cats[n] = (p.cats[n] || 0) - r.m; }
+  }
+  for (const p of D.per) p.uit = p.vast + p.dag + p.eenm;
+  // huidige periode vooruit
+  const P = D.per[D.per.length - 1]; D.nu = Math.max(eind, Math.min(vandaag ?? eind, P.tot)); D.voorbij = vandaag > P.tot;
+  P.komt = [];
+  for (const v of D.vast) for (const s of v.act) for (let d = s.volg, k = 0; d <= P.tot && k < 6; k++, d = s.vier ? d + 28 : plusM(d, s.p)) P.komt.push({ dn: d, naam: v.naam, key: v.key, m: s.bedrag });
+  P.komt.sort((a, b) => a.dn - b.dn); P.komtSom = P.komt.reduce((a, x) => a + x.m, 0);
+  P.salKomt = 0; const V = D.per[P.i - 1];
+  if (V && D0.bron !== 'maand') {
+    const per = k => { const o = {}; sal.filter(r => r.pi === k).forEach(r => { o[r.key] = o[r.key] || []; o[r.key].push(r); }); return o; }, a = per(V.i), b = per(P.i);
+    for (const [k, l] of Object.entries(a)) if (!b[k]) { const z = l[l.length - 1], w8 = plusM(z.dn, 1); if (w8 >= eind - 5 && w8 <= P.tot + 1) P.salKomt += z.m; }
+  }
+  // Veranderingen per periode
+  for (const p of D.per) p.anders = [];
+  const inP = d => D.per.find(p => d >= p.van && d <= p.tot);
+  for (const v of D.vast) for (const s of v.se) {
+    s.r.forEach((r, i) => { if (!i) return; const ver = s.r[i - 1].m - r.m; if (Math.abs(ver) >= 100 && Math.abs(ver / r.m) >= .02) inP(r.dn)?.anders.push({ naam: v.naam, soort: ver > 0 ? 'duurder' : 'goedkoper', m: ver, key: v.key }); });
+    if (s.nieuw) { const e = s.r[Math.min(s.gok || s.r[0].cat && herken(s.r[0]) === VAST ? 0 : 2, s.r.length - 1)]; inP(e.dn)?.anders.push({ naam: v.naam, soort: 'nieuw', m: s.bedrag, sinds: s.eerst, key: v.key }); }
+    if (s.stop && !s.gok) inP(Math.min(s.stopOp, eind))?.anders.push({ naam: v.naam, soort: 'gestopt', m: -s.bedrag, key: v.key });
+  }
+  for (const p of D.per) p.anders.sort((a, b) => Math.abs(b.m) - Math.abs(a.m));
+  D.pm = D.vast.reduce((a, v) => a + v.pm, 0);
+  // budgetten
+  const vol = D.per.filter(p => p.vol).slice(-3); D.volN = vol.length; D.voorstel = {};
+  for (const c of D.dag) D.voorstel[c] = vol.length ? Math.max(0, Math.ceil(vol.reduce((a, p) => a + (p.cats[c] || 0), 0) / vol.length / 1000) * 1000) : 0;
+  const vi = D.per.filter(p => p.vol).slice(-3); D.gemInk = vi.length ? vi.reduce((a, p) => a + p.ink, 0) / vi.length : 0;
+  // controlelijst
+  const g = new Map(); let bekendN = 0;
+  for (const r of rs) if (!r.cat) { if (!g.has(r.key + (r.m > 0 ? '+' : '-'))) g.set(r.key + (r.m > 0 ? '+' : '-'), []); g.get(r.key + (r.m > 0 ? '+' : '-')).push(r); } else bekendN++;
+  D.open = [...g.values()].map(l => ({ id: l[0].key + (l[0].m > 0 ? '+' : '-'), key: l[0].key, l, som: l.reduce((a, r) => a + r.m, 0), tips: tips(l) })).sort((a, b) => Math.abs(b.som) - Math.abs(a.som));
+  D.bekend = Math.floor(bekendN / rs.length * 100);
+  // dekking
+  D.gaten = [];
+  const bet = Object.entries(S.accounts).filter(([a, q]) => q.type !== 'spaar' && q.dek?.length);
+  if (bet.length) {
+    const g0 = Math.min(...bet.map(([, q]) => dnr(q.dek[0][0]))), g1 = Math.max(...bet.map(([, q]) => dnr(q.dek.slice(-1)[0][1])));
+    for (const [a, q] of bet) {
+      const f = [], van = dnr(q.dek[0][0]), tot = dnr(q.dek.slice(-1)[0][1]);
+      if (van - g0 > 20) f.push(['begin', g0, van - 1]);
+      for (let i = 1; i < q.dek.length; i++) f.push(['gat', dnr(q.dek[i - 1][1]) + 1, dnr(q.dek[i][0]) - 1]);
+      if (g1 - tot > 14) f.push(['eind', tot + 1, g1]);
+      for (const x of f) { const sig = x[0] === 'eind' ? 'eind' : x[0] + x[1]; if (!(q.ok || []).includes(sig)) D.gaten.push({ a, naam: q.naam, van: x[1], tot: x[2], sig }); }
+    }
+  }
+  return D;
+}
+function tips(l) {
+  const t = l[0], gem = Math.abs(l.reduce((a, r) => a + r.m, 0) / l.length);
+  if (t.m > 0) return gem >= 80000 && !isTikkie(t) ? [SAL, INK, EIGEN] : t.pin ? ['Overig', 'Kleding', INK] : [INK, EIGEN, 'Overig'];
+  if (isTikkie(t)) return ['Uit eten', 'Vrije tijd', 'Overig'];
+  if (gem >= 25000) return l.length > 1 ? [VAST, EIGEN, EENM] : [EENM, 'Huis en tuin', EIGEN];
+  if (t.ic) return [VAST, 'Overig', 'Vrije tijd'];
+  if (t.pin) return ['Uit eten', 'Boodschappen', 'Vrije tijd'];
+  if (/^NL\d\d/.test(t.c) && t.k === 'GT') return ['Overig', 'Huis en tuin', EIGEN];
+  return ['Overig', 'Vrije tijd', 'Huis en tuin'];
+}
+
+/* ---------- Voorbeeldgegevens ---------- */
+function voorbeeld(vandaag) {
+  let z = 7; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647, tussen = (a, b) => Math.round((a + rnd() * (b - a)) * 100) / 100;
+  const G = 'NL11INGB0000000001', A = 'NL22INGB0000000002', B = 'NL33INGB0000000003', X = 'NL44INGB0000000004';
+  const rij = { [G]: [], [A]: [], [B]: [], [X]: [] }; const [y, m] = ymd(vandaag), begin = mk(y, m - 14, 1);
+  const zet = (rek, dn, n, c, k, bed, soortT, x) => { if (dn < begin || dn > vandaag) return; rij[rek].push([dn, n, rek, c, k, bed < 0 ? 'Af' : 'Bij', Math.abs(bed).toFixed(2).replace('.', ','), soortT, x || '']); };
+  const pin = (rek, dn, n, b) => zet(rek, dn, n, '', 'BA', -b, 'Betaalautomaat', `Pasvolgnr: 001 ${iso(dn)} ${10 + Math.floor(rnd() * 9)}:${10 + Math.floor(rnd() * 49)}`);
+  const inc = (rek, dn, n, b, x) => zet(rek, dn, n, 'NL99RABO0123456789', 'IC', -b, 'Incasso', x || 'Naam: ' + n);
+  for (let i = -14; i <= 0; i++) {
+    const oud = i < -3, d = k => mk(y, m + i, k), sA = oud ? A : G, sB = oud ? B : G;
+    zet(sA, d(23), 'Bouwbedrijf Voorbeeld B.V.', 'NL88ABNA0111111111', 'OV', 2850, 'Overschrijving', 'Salaris'); zet(sB, d(25), 'Zorggroep Voorbeeld', 'NL88ABNA0222222222', 'OV', 2450, 'Overschrijving', 'Salaris');
+    if (oud) for (const [r, n, dd] of [[A, 'Partner 1', 24], [B, 'Partner 2', 26]]) { zet(r, d(dd), 'Gezamenlijk', G, 'GT', -1900, 'Online bankieren', 'Maandelijkse inleg'); zet(G, d(dd), n, r, 'GT', 1900, 'Online bankieren', 'Maandelijkse inleg'); }
+    zet(G, d(27), 'Sparen', X, 'GT', -400, 'Online bankieren', 'Naar spaarrekening'); zet(X, d(27), 'Gezamenlijk', G, 'GT', 400, 'Online bankieren', 'Van betaalrekening');
+    inc(G, d(1), 'Hypotheek Voorbeeldbank', 1245); inc(G, d(15), 'Vattenfall', i < 0 ? 168 : 186); inc(G, d(2), 'Zilveren Kruis', 312); inc(G, d(6), 'Odido', 89); inc(G, d(18), 'Autoverzekering Voorbeeld', 148);
+    inc(oud ? A : G, d(20), 'Sportschool Voorbeeld', 60); if (i < -1) inc(G, d(9), 'Dagblad Voorbeeld', 15); inc(G, d(11), 'Netflix', 14); if (i >= -2) inc(G, d(12), 'Videoland', 11);
+    if ([-13, -1].includes(i)) inc(G, d(28), 'Gemeente Voorbeeldstad', 1344); if ([-14, -11, -8, -5, -2].includes(i)) inc(G, d(8), 'Waterbedrijf Voorbeeld', 54);
+    for (let k = 1; k <= 28; k += 3) pin(G, d(k), rnd() > .4 ? 'ALBERT HEIJN 1234 UTRECHT NLD' : 'Jumbo Utrecht NLD', tussen(18, 105));
+    for (const k of [5, 13, 21]) pin(rnd() > .5 ? sA : sB, d(k), rnd() > .5 ? 'Restaurant De Voorbeeldhoek' : 'Thuisbezorgd', tussen(22, 74));
+    pin(G, d(7), 'Shell Utrecht', tussen(48, 79)); pin(G, d(22), 'Shell Utrecht', tussen(48, 79)); pin(sB, d(17), 'H&M 456 UTRECHT', tussen(25, 95)); pin(G, d(19), 'GAMMA UTRECHT', tussen(12, 88)); pin(G, d(10), 'Kruidvat 7788', tussen(8, 34)); if (i % 2) pin(sA, d(16), 'Pathe Utrecht', tussen(20, 42));
+  }
+  pin(G, mk(y, m, 3), 'Coolblue Wasmachine', 549); pin(G, mk(y, m - 4, 4), 'Landal Vakantie', 1840); pin(G, mk(y, m - 9, 12), 'Garage Noord', 386);
+  pin(G, mk(y, m - 1, 11), 'BCK*De Groene Hoek', 34.5); pin(G, mk(y, m - 2, 14), 'BCK*De Groene Hoek', 41.2); pin(A, mk(y, m - 1, 8), 'Studio Noorderlicht', 64);
+  zet(G, mk(y, m - 1, 5), 'AAB INZ TIKKIE', 'NL13ABNA0999999999', 'GT', -22, 'Online bankieren', 'Tikkie ID 001, etentje, Sanne'); zet(B, mk(y, m - 1, 19), 'S. de Vries', 'NL77RABO0777777777', 'GT', -75, 'Online bankieren', 'Cadeau');
+  const kop = 'Datum;Naam / Omschrijving;Rekening;Tegenrekening;Code;Af Bij;Bedrag (EUR);Mutatiesoort;Mededelingen'.split(';');
+  const q = r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';');
+  return { namen: { [G]: ['Gezamenlijk', 'betaal'], [A]: ['Privé 1', 'betaal'], [B]: ['Privé 2', 'betaal'], [X]: ['Sparen', 'spaar'] }, bestanden: Object.entries(rij).map(([r, l]) => [`${r}_${iso(begin)}_${iso(vandaag)}.csv`, [q(kop), ...l.sort((a, b) => b[0] - a[0]).map(v => q([iso(v[0]).replace(/-/g, ''), ...v.slice(1)]))].join('\r\n')]) };
+}
+/* ---------- Opslag (alleen op dit apparaat) ---------- */
+const VERSIE = '1.0';
+let S = leeg(), D = {}, echt = null; // echt = bewaarde gegevens tijdens het voorbeeld
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let dbp;
+const db = () => dbp || (dbp = new Promise((ok, nee) => { const q = indexedDB.open('huishouden', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => ok(q.result); q.onerror = () => nee(q.error); }));
+async function laad() { const d = await db(); return new Promise((ok, nee) => { const q = d.transaction('kv').objectStore('kv').get('S'); q.onsuccess = () => ok(q.result); q.onerror = () => nee(q.error); }); }
+async function bewaar() {
+  if (echt) return true;
+  try { const d = await db(); await new Promise((ok, nee) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(S, 'S'); t.oncomplete = ok; t.onerror = t.onabort = () => nee(t.error); }); return true; }
+  catch (e) { meld('Opslaan is mislukt. Maak nu een back-up.'); return false; }
+}
+const vandaag = () => { const d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAG); };
+
+/* ---------- Weergave ---------- */
+const eu0 = c => { const n = Math.round(c / 100); return (n < 0 ? '−\u00a0' : '') + '€\u00a0' + Math.abs(n).toLocaleString('nl-NL'); };
+const eu2 = c => (c < 0 ? '−\u00a0' : '') + '€\u00a0' + (Math.abs(c) / 100).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const ver = c => (c < 0 ? '−\u00a0' : '+\u00a0') + '€\u00a0' + (Math.abs(c) % 100 && Math.abs(c) < 10000 ? (Math.abs(c) / 100).toLocaleString('nl-NL', { minimumFractionDigits: 2 }) : Math.round(Math.abs(c) / 100).toLocaleString('nl-NL'));
+const dat = n => { const [, m, d] = ymd(n); return d + ' ' + MND[m].slice(0, 3).replace('maa', 'mrt'); };
+const datL = n => { const [y, m, d] = ymd(n); return `${d} ${MND[m]} ${y}`; };
+const perN = p => `${ymd(p.van)[2]} ${MND[ymd(p.van)[1]]} t/m ${ymd(p.tot)[2]} ${MND[ymd(p.tot)[1]]}`;
+const mv = (n, e, m) => n + ' ' + (n === 1 ? e : m);
+const freq = (p, vier) => vier ? 'Elke 4 weken' : ({ 1: 'Maandelijks', 3: 'Per kwartaal', 6: 'Per half jaar', 12: 'Jaarlijks' }[p] || '');
+let scherm = 'overzicht', perI = null, jaar = null, zoek = { q: '', cat: '', per: '', jaar: '' }, max = 100;
+const T = [['overzicht', 'Overzicht'], ['lijst', 'Controlelijst'], ['vast', 'Vaste lasten'], ['budget', 'Budgetten'], ['jaar', 'Jaar'], null, ['tx', 'Transacties'], ['inst', 'Instellingen']];
+const kop = (t, s, r = '') => `<header><div><h1 tabindex="-1">${t}</h1><div class="sub">${s}</div></div><div class="rij">${r}</div></header>`;
+const laadKnop = '<button class="kn p" data-a="laden">Bestand laden</button>';
+
+function verversen(houd = true) {
+  D = reken(S, vandaag()); const main = $('main'), y = main.scrollTop;
+  const n = D.leeg ? 0 : D.open.length, r = Object.keys(S.accounts).length;
+  $('nav').innerHTML = `<div class="logo">Huishouden</div>` + T.map(t => t ? `<button data-a="ga" data-v="${t[0]}"${t[0] === scherm ? ' aria-current="page"' : ''}>${t[1]}${t[0] === 'lijst' && n ? `<span class="tel">${n}</span>` : ''}</button>` : '<div class="rek"></div>').join('') +
+    (D.leeg ? '' : `<div class="voet"><b>${mv(r, 'rekening', 'rekeningen samen')}</b><span>Bijgewerkt t/m ${dat(D.eind)}</span><span>Back-up: ${S.lastBackup ? dat(dnr(S.lastBackup.slice(0, 10))) : 'nog niet'}</span></div>`);
+  main.innerHTML = `<div class="in">${echt ? '<div class="ban b"><span><b>Dit is een voorbeeld.</b> Alle bedragen zijn verzonnen.</span><button class="kn" data-a="stopvb">Stoppen</button></div>' : ''}${D.leeg && scherm !== 'inst' ? welkom() : SCHERM[scherm]()}</div>`;
+  main.scrollTop = houd ? y : 0;
+}
+function installTip() { return navigator.standalone === false ? '<div class="ban"><span><b>Zet de app eerst op je beginscherm.</b> Tik op Deel en dan op "Zet op beginscherm". Open hem daarna via het icoon en laad pas dan je bestanden. Safari en het icoon delen hun gegevens niet.</span></div>' : ''; }
+const welkom = () => `${kop('Welkom', 'Je gegevens blijven op dit apparaat')}${installTip()}<section class="k leeg"><h2>Laad je ING-bestanden</h2><p class="sub">Eén puntkommagescheiden CSV per rekening, het liefst over 13 maanden of meer.<br>Je kunt meerdere bestanden tegelijk kiezen.</p><div class="rij">${laadKnop}<button class="kn" data-a="voorbeeld">Eerst een voorbeeld bekijken</button></div><button class="kn" data-a="terug">Back-up terugzetten</button></section>`;
+
+const SCHERM = {
+  overzicht() {
+    const L = D.per.length - 1, i = perI === null ? L : Math.min(perI, L), P = D.per[i], nu = i === L;
+    const vast = P.vast + (nu ? P.komtSom : 0), ink = P.ink + (nu ? P.salKomt : 0), vrij = ink - vast - P.dag - P.eenm - P.spaar;
+    const dgn = P.tot - D.nu + 1, loopt = nu && !D.voorbij;
+    const nav = `<button class="kn pijl" data-a="per" data-v="${i - 1}" aria-label="Vorige periode"${i ? '' : ' disabled'}>‹</button><button class="kn pijl" data-a="per" data-v="${i + 1}" aria-label="Volgende periode"${nu ? ' disabled' : ''}>›</button>${laadKnop}`;
+    const zin = loopt ? (vrij > 0 ? `Nog ${mv(dgn, 'dag', 'dagen')} tot ${D.start.bron === 'salaris' ? 'het salaris' : 'de nieuwe periode'}, ongeveer <b>${eu0(vrij / dgn)} per dag</b>` : `Nog ${mv(dgn, 'dag', 'dagen')}. Je komt naar verwachting <b>${eu0(-vrij)} tekort</b>`) : nu ? 'Deze periode is voorbij. Laad een nieuw bestand voor de stand van nu.' : 'Wat er na alle uitgaven en sparen over was';
+    const bl = [['Vaste lasten', vast, 'var(--ink)', VAST], ['Dagelijks', P.dag, 'var(--mid)', ''], ['Eenmalig', P.eenm, 'var(--oranje)', EENM], ['Gespaard', P.spaar, 'var(--blauw)', SPAAR], [loopt ? 'Vrij' : 'Over', vrij, 'var(--licht)', null]];
+    const naam = MND[P.mnd] + (P.jaar !== D.per[L].jaar ? ' ' + P.jaar : '');
+    const woord = a => a.soort === 'nieuw' ? 'is nieuw' + (a.sinds && a.sinds < P.van ? ` (sinds ${MND[ymd(a.sinds)[1]].slice(0, 3)})` : '') : a.soort === 'gestopt' ? 'is gestopt' : 'is ' + a.soort;
+    return kop(nu ? 'Overzicht' : 'Overzicht ' + naam, perN(P), nav) + installTip() + gaten() + `
+<section class="k" style="display:flex;flex-direction:column;gap:24px;padding:28px"><div class="tus" style="align-items:flex-end;flex-wrap:wrap"><div><div class="sub" style="font-weight:600">${loopt ? 'Vrij te besteden' : 'Overgehouden'}</div><div class="groot${vrij < 0 ? ' min' : ''}">${eu0(vrij)}</div><div style="margin-top:4px">${zin}</div></div>
+<div class="rij" style="gap:36px;text-align:right"><div><div class="sub klein">Inkomsten</div><b style="font-size:24px">${eu0(P.ink)}</b></div><div><div class="sub klein">Uitgegeven</div><b style="font-size:24px">${eu0(P.uit)}</b></div></div></div>
+<div class="balk" role="img" aria-label="Verdeling van de inkomsten">${bl.filter(b => b[1] > 0).map(b => `<i style="flex:${b[1]};background:${b[2]}"></i>`).join('')}</div>
+<div class="leg">${bl.map(b => `<div><i style="background:${b[2]}"></i><span>${b[0]}<br><b>${eu0(b[1])}</b></span></div>`).join('')}</div>
+${nu && P.salKomt ? `<div class="sub klein">Inclusief ${eu0(P.salKomt)} salaris dat nog wordt verwacht.</div>` : ''}${nu && P.komtSom ? '<div class="sub klein">Vaste lasten die nog komen, zijn er al af.</div>' : ''}</section>
+<div class="g2"><section class="k">${nu ? `<div class="tus"><h2>Komt er nog aan</h2><b>${eu0(P.komtSom)}</b></div>${P.komt.slice(0, 6).map(k => `<button class="l" data-a="vast" data-v="${esc(k.key)}"><span class="dat">${dat(k.dn)}</span><span class="g">${esc(k.naam)}</span><b>${eu0(k.m)}</b></button>`).join('') || '<p class="sub" style="padding-top:12px">Alle bekende vaste lasten zijn al afgeschreven.</p>'}${P.komt.length > 6 ? `<p class="sub klein">En nog ${P.komt.length - 6} andere</p>` : ''}`
+      : `<h2>Grootste uitgaven</h2>${D.rs.filter(r => r.pi === i && r.m < 0 && r.s !== 'eigen' && r.s !== 'spaar' && r.s !== 'vast').sort((a, b) => a.m - b.m).slice(0, 5).map(txRij).join('') || '<p class="sub">Geen</p>'}`}</section>
+<section class="k"><h2>Veranderd in de vaste lasten</h2>${P.anders.slice(0, 6).map(a => `<button class="l" data-a="vast" data-v="${esc(a.key)}"><span class="g">${esc(a.naam)} ${woord(a)}</span><b class="${a.m > 0 ? 'min' : 'plus'}">${ver(a.m)}</b></button>`).join('') || '<p class="sub" style="padding-top:12px">Niets veranderd in deze periode.</p>'}</section></div>
+${D.open.length ? `<button class="ban" data-a="ga" data-v="lijst"><span><b>${mv(D.open.length, 'naam', 'namen')}</b> herken ik nog niet</span><b>Nu indelen</b></button>` : ''}`;
+  },
+  lijst() {
+    const n = D.open.length;
+    return kop('Controlelijst', n ? 'Tik op de juiste categorie. De app onthoudt je keuze.' : 'Je bent helemaal bij', laadKnop) + `
+<section class="k" style="padding:16px 24px"><div class="tus" style="margin-bottom:10px"><b>${D.bekend}% van je transacties is ingedeeld</b><span class="sub">${n ? 'nog ' + mv(n, 'naam', 'namen') : 'klaar'}</span></div><div class="voort"><i style="width:${D.bekend}%"></i></div></section>
+${n ? D.open.slice(0, 12).map(o => { const t = o.l[o.l.length - 1]; const rek = [...new Set(o.l.map(r => S.accounts[r.a]?.naam))].join(', '); return `<section class="k" style="display:flex;flex-direction:column;gap:14px"><div class="tus"><div class="g"><b style="font-size:18px">${esc(toon(t.n))}</b> <span class="sub" style="margin-left:6px">${o.l.length > 1 ? o.l.length + ' keer, laatst ' : ''}${dat(t.dn)}, ${esc(rek)}</span>${isTikkie(t) || !t.pin && t.x ? `<div class="sub klein" style="overflow-wrap:anywhere">${esc(t.x.slice(0, 110))}</div>` : ''}</div><b style="font-size:18px;white-space:nowrap" class="${o.som > 0 ? 'plus' : ''}">${o.som > 0 ? '+\u00a0' : ''}${eu2(Math.abs(o.som))}</b></div><div class="chips">${o.tips.map((c, i) => `<button class="kn${i ? '' : ' p'}" data-a="kies" data-id="${esc(o.id)}" data-v="${esc(c)}">${esc(c)}</button>`).join('')}<button class="kn" data-a="anders" data-id="${esc(o.id)}">Andere categorie</button></div></section>`; }).join('') + (n > 12 ? `<p class="sub" style="text-align:center">Daarna nog ${n - 12}. De grootste bedragen staan bovenaan.</p>` : '')
+      : `<section class="k leeg"><h2>Alles is ingedeeld</h2><p class="sub">De volgende keer herkent de app deze namen vanzelf.</p><button class="kn p" data-a="ga" data-v="overzicht">Naar het overzicht</button></section>`}`;
+  },
+  vast() {
+    const act = D.vast.filter(v => v.act.length), stop = D.vast.filter(v => !v.act.length).sort((a, b) => b.laatst - a.laatst), P = D.per[D.per.length - 1];
+    const an = {}; P.anders.forEach(a => an[a.key] = (an[a.key] || 0) + a.m); const som = P.anders.reduce((a, x) => a + x.m, 0);
+    const kom = []; for (const v of act) for (const s of v.act) if (s.p > 1) for (let d = s.volg; d <= D.eind + 366; d = plusM(d, s.p)) kom.push({ d, v, s });
+    kom.sort((a, b) => a.d - b.d);
+    return kop('Vaste lasten', 'Alles omgerekend naar een bedrag per maand', '<button class="kn" data-a="vastzoek">Vaste last toevoegen</button>') + `
+<div class="g3"><div class="k stat"><span class="sub klein">Per maand</span><b>${eu0(D.pm)}</b></div><div class="k stat"><span class="sub klein">Deel van het inkomen</span><b>${D.gemInk ? Math.round(D.pm / D.gemInk * 100) + '%' : '–'}</b></div><div class="k stat"><span class="sub klein">Veranderd deze periode</span><b class="${som > 0 ? 'min' : ''}">${som ? ver(som) : '€\u00a00'}</b></div></div>
+<section class="k" style="padding:10px 24px"><table><thead><tr><th scope="col">Vaste last</th><th scope="col" class="links hide">Hoe vaak</th><th scope="col">Per maand</th><th scope="col">Verandering</th></tr></thead><tbody>${act.map(v => `<tr><th scope="row"><button class="kaal" data-a="vast" data-v="${esc(v.key)}">${esc(v.naam)}</button></th><td class="links hide">${freq(v.p, v.vier)}${v.act.length === 1 && v.p > 1 ? ' ' + eu0(v.act[0].bedrag) : ''}${v.act.length > 1 ? ` (${v.act.length} posten)` : ''}${v.gok ? ' <span class="sub">(aanname)</span>' : ''}</td><td><b>${eu0(v.pm)}</b></td><td class="${an[v.key] > 0 ? 'min' : 'plus'}"><b>${an[v.key] ? ver(an[v.key]) : ''}</b></td></tr>`).join('') || '<tr><td colspan="4" class="links sub">Nog geen vaste lasten gevonden</td></tr>'}</tbody><tfoot><tr><th scope="row">Totaal</th><td class="hide"></td><td>${eu0(D.pm)}</td><td>${som ? ver(som) : ''}</td></tr></tfoot></table></section>
+<div class="g2"><section class="k"><h2>Vooruitblik: niet-maandelijkse kosten</h2>${kom.slice(0, 8).map(k => `<button class="l" data-a="vast" data-v="${esc(k.v.key)}"><span class="dat">${dat(k.d)}</span><span class="g">${esc(k.v.naam)}</span><b>${eu0(k.s.bedrag)}</b></button>`).join('') || '<p class="sub" style="padding-top:12px">Niets gevonden voor het komende jaar.</p>'}</section>
+<section class="k"><h2>Gestopt</h2>${stop.slice(0, 8).map(v => `<button class="l" data-a="vast" data-v="${esc(v.key)}"><span class="g">${esc(v.naam)}<br><span class="sub klein">laatst op ${datL(v.laatst)}</span></span><b class="sub">${eu0(v.se[0].bedrag)}</b></button>`).join('') || '<p class="sub" style="padding-top:12px">Geen gestopte vaste lasten.</p>'}</section></div>`;
+  },
+  budget() {
+    const P = D.per[D.per.length - 1], j = P.jaar, e = D.rs.filter(r => r.cat === EENM && D.per[r.pi].jaar === j).sort((a, b) => b.dn - a.dn);
+    const rij = D.dag.map(c => ({ c, u: P.cats[c] || 0, b: S.budgets[c] ?? D.voorstel[c], v: S.budgets[c] === undefined })).filter(r => r.u || r.b || !r.v);
+    if (P.cats[OPEN]) rij.push({ c: OPEN, u: P.cats[OPEN], b: 0, v: true, o: true });
+    const u = rij.reduce((a, r) => a + r.u, 0), b = rij.reduce((a, r) => a + r.b, 0), dgn = P.tot - D.nu + 1;
+    return kop('Budgetten', perN(P) + (D.voorbij ? '' : ', nog ' + mv(dgn, 'dag', 'dagen')), laadKnop) + `
+<div class="g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start"><section class="k" style="grid-column:span 1"><div class="tus" style="margin-bottom:8px"><h2>Dagelijkse uitgaven</h2><span><b>${eu0(u)}</b> <span class="sub">van ${eu0(b)}</span></span></div><p class="sub klein" style="margin-bottom:8px">${D.volN ? 'Voorstellen komen uit je gemiddelde. Tik om aan te passen.' : 'Tik op een categorie om een budget in te stellen.'}</p>
+${rij.map(r => { const f = r.b ? r.u / r.b : r.u > 0 && !r.o ? 1 : 0, w = r.b && f >= .9; return `<button class="bud" data-a="${r.o ? 'ga' : 'budget'}" data-v="${r.o ? 'lijst' : esc(r.c)}"><span class="tus"><b>${esc(r.c)}</b><span><b>${eu0(r.u)}</b> <span class="sub">${r.o ? '' : r.b ? 'van ' + eu0(r.b) : 'geen budget'}</span></span></span><span class="spoor" style="display:block"><i style="width:${Math.max(0, Math.min(100, f * 100))}%${w ? ';background:var(--oranje)' : ''}"></i></span><span class="klein ${w ? 'min' : 'sub'}">${r.o ? 'Tik om in te delen' : !r.b ? 'Tik om in te stellen' : r.u > r.b ? eu0(r.u - r.b) + ' over het budget' : 'Nog ' + eu0(r.b - r.u) + (w ? ', bijna op' : '')}${r.v && r.b ? ' <span class="sub" style="font-weight:400">(voorstel)</span>' : ''}</span></button>`; }).join('')}</section>
+<section class="k"><h2>Eenmalig in ${j}</h2><p class="sub klein">Telt niet mee in de budgetten</p>${e.slice(0, 12).map(txRij).join('') || '<p class="sub" style="padding-top:12px">Nog geen eenmalige uitgaven.</p>'}<div class="tus" style="margin-top:6px;padding-top:16px;border-top:2px solid var(--ink)"><b>Totaal</b><b>${eu0(-e.reduce((a, r) => a + r.m, 0))}</b></div></section></div>`;
+  },
+  jaar() {
+    const js = [...new Set(D.per.map(p => p.jaar))], j = js.includes(jaar) ? jaar : js[js.length - 1], P = Array.from({ length: 12 }, (_, m) => D.per.filter(p => p.jaar === j && p.mnd === m)[0]);
+    const n0 = v => v ? Math.round(v / 100).toLocaleString('nl-NL') : '–', som = f => P.reduce((a, p) => a + (p ? f(p) : 0), 0);
+    const rs = [VAST, ...D.dag, OPEN, EENM].filter(c => P.some(p => p?.cats[c])), hx = Math.max(1, ...P.filter(Boolean).flatMap(p => [p.ink, p.uit])), h = v => Math.max(0, Math.round(v / hx * 130));
+    const k3 = m => MND[m].slice(0, 3).replace('maa', 'mrt'), i = js.indexOf(j), r = (n, f, c) => `<tr class="${c || ''}"><th scope="row">${n}</th>${P.map(p => `<td>${p ? n0(f(p)) : ''}</td>`).join('')}<td>${n0(som(f))}</td></tr>`;
+    const half = P.filter(p => p && !p.vol);
+    return kop('Jaar ' + j, 'Alle maanden naast elkaar', `<button class="kn pijl" data-a="jr" data-v="${js[i - 1]}" aria-label="Vorig jaar"${i ? '' : ' disabled'}>‹</button><button class="kn pijl" data-a="jr" data-v="${js[i + 1]}" aria-label="Volgend jaar"${i < js.length - 1 ? '' : ' disabled'}>›</button>`) + `
+<section class="k"><div class="rij" style="gap:22px;font-size:15px;margin-bottom:14px"><h2 style="margin-right:auto">Inkomsten en uitgaven</h2><span><i class="stip" style="background:var(--licht);margin:0 8px 0 0"></i>Inkomsten</span><span><i class="stip" style="background:var(--groen);margin:0 8px 0 0"></i>Uitgaven</span></div>
+<div class="staven" role="img" aria-label="Inkomsten en uitgaven per maand">${P.map((p, m) => `<div><div class="s"><i style="height:${p ? h(p.ink) : 0}px;background:var(--licht)"></i><i style="height:${p ? h(p.uit) : 0}px;background:var(--groen)"></i></div>${k3(m)}</div>`).join('')}</div></section>
+<section class="k schuif" style="padding:10px 20px"><table class="jr"><thead><tr><th scope="col">In euro</th>${P.map((p, m) => `<th scope="col">${k3(m)}</th>`).join('')}<th scope="col">Totaal</th></tr></thead><tbody>${rs.map(c => `<tr><th scope="row"><button class="kaal" data-a="cel" data-c="${esc(c)}" data-j="${j}">${esc(c)}</button></th>${P.map(p => `<td>${p ? `<button class="kaal" data-a="cel" data-c="${esc(c)}" data-p="${p.i}" aria-label="${esc(c)} ${MND[p.mnd]} bekijken">${n0(p.cats[c])}</button>` : ''}</td>`).join('')}<td><b>${n0(som(p => p.cats[c] || 0))}</b></td></tr>`).join('')}</tbody><tfoot>${r('Uitgaven', p => p.uit)}${r('Inkomsten', p => p.ink, 's')}${r('Gespaard', p => p.spaar, 's')}</tfoot></table></section>
+<p class="sub klein">Tik op een bedrag om de transacties te zien.${half.length ? ` Niet compleet: ${half.map(p => MND[p.mnd]).join(' en ')}.` : ''}${D.start.dag > 15 ? ` Een maand loopt hier van salaris tot salaris, dus januari begint eind december.` : ''}</p>`;
+  },
+  tx() {
+    const opt = [VAST, ...D.dag, EENM, SAL, INK, SPAAR, EIGEN, OPEN];
+    return kop('Transacties', 'Zoek een betaling of pas de categorie aan', laadKnop) + `<section class="k"><div class="veld"><label>Zoeken<input type="search" id="zq" value="${esc(zoek.q)}" placeholder="Naam, omschrijving of bedrag" autocomplete="off"></label><label>Categorie<select id="zc"><option value="">Alle</option>${opt.map(c => `<option${zoek.cat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label><label>Periode<select id="zp"><option value="">Alles</option>${[...new Set(D.per.map(p => p.jaar))].reverse().map(j => `<option value="j${j}"${zoek.jaar == j ? ' selected' : ''}>Heel ${j}</option>`).join('')}${[...D.per].reverse().map(p => `<option value="${p.i}"${zoek.per === p.i ? ' selected' : ''}>${MND[p.mnd]} ${p.jaar}</option>`).join('')}</select></label></div></section><section class="k" id="txl">${txLijst()}</section>`;
+  },
+  inst() {
+    const R = Object.entries(S.rules);
+    return kop('Instellingen', 'Versie ' + VERSIE) + (D.leeg ? '' : `<section class="k"><h2>Rekeningen</h2>${Object.entries(S.accounts).map(([a, r]) => `<button class="l" data-a="rek" data-v="${a}"><span class="g"><b>${esc(r.naam)}</b><br><span class="sub klein">${a} · ${r.type === 'spaar' ? 'spaarrekening' : 'betaalrekening'}${r.dek?.length ? ` · ${datL(dnr(r.dek[0][0]))} t/m ${datL(dnr(r.dek.slice(-1)[0][1]))}` : ''}</span></span><b>Aanpassen</b></button>`).join('')}</section>
+<section class="k"><div class="veld"><label>Begin van de maand<select id="istart"><option value="auto">Automatisch${S.set.start === 'auto' ? ` (nu rond de ${D.start.dag}e)` : ', op salarisdag'}</option>${Array.from({ length: 28 }, (_, i) => `<option value="${i + 1}"${+S.set.start === i + 1 ? ' selected' : ''}>Dag ${i + 1}</option>`).join('')}</select></label><label>Eenmalig vanaf (euro)<input type="number" id="igrens" min="50" step="10" inputmode="numeric" value="${S.set.grens / 100}"></label></div><p class="sub klein" style="margin-top:10px">Een losse uitgave boven dit bedrag telt als eenmalig, behalve boodschappen.</p></section>`) + `
+<section class="k"><h2>Back-up</h2><p class="sub" style="margin:4px 0 14px">${S.lastBackup ? 'Laatste back-up: ' + datL(dnr(S.lastBackup.slice(0, 10))) : 'Nog geen back-up gemaakt'}. Je gegevens staan alleen op dit apparaat.</p><div class="rij"><button class="kn p" data-a="backup"${D.leeg || echt ? ' disabled' : ''}>Back-up maken</button><button class="kn" data-a="terug"${echt ? ' disabled' : ''}>Back-up terugzetten</button></div></section>
+${D.leeg ? '' : `<section class="k"><h2>Eigen categorieën</h2><div class="chips" style="margin-top:12px">${S.cats.map(c => `<button class="kn" data-a="catweg" data-v="${esc(c)}">${esc(c)} verwijderen</button>`).join('')}<button class="kn" data-a="catnieuw">Categorie toevoegen</button></div></section>
+<section class="k"><details><summary>Wat de app heeft geleerd (${R.length})</summary>${R.sort().map(([k, c]) => `<div class="l"><span class="g">${esc(toon(k.replace('|+', '')))}<br><span class="sub klein">${esc(c)}</span></span><button class="kn" data-a="vergeet" data-v="${esc(k)}">Vergeten</button></div>`).join('') || '<p class="sub">Nog niets.</p>'}</details></section>
+<section class="k"><h2>Alles wissen</h2><p class="sub" style="margin:4px 0 14px">Verwijdert alle transacties en keuzes van dit apparaat.</p><button class="kn r" data-a="wis"${echt ? ' disabled' : ''}>Alles wissen</button></section>`}`;
+  }
+};
+const gaten = () => D.gaten.slice(0, 3).map(g => `<div class="ban"><span><b>${esc(g.naam)}</b> mist ${datL(g.van)} t/m ${datL(g.tot)}. Daardoor kan het overzicht niet kloppen.</span><button class="kn" data-a="gatok" data-v="${g.a}" data-s="${g.sig}">Klopt zo</button></div>`).join('');
+const txRij = r => `<button class="l" data-a="tx" data-v="${esc(r.id)}"><span class="dat">${dat(r.dn)}</span><span class="g">${esc(toon(r.n))}<br><span class="sub klein">${esc(r.cat || OPEN)} · ${esc(S.accounts[r.a]?.naam)}</span></span><b class="${r.m > 0 ? 'plus' : ''}">${r.m > 0 ? '+\u00a0' : ''}${eu2(Math.abs(r.m))}</b></button>`;
+function txLijst() {
+  const q = zoek.q.trim().toLowerCase(), qb = q.replace(/[€\s.]/g, '').replace(',', '.');
+  const l = D.rs.filter(r => (!zoek.cat || (r.cat || OPEN) === zoek.cat) && (zoek.per === '' || r.pi === zoek.per) && (!zoek.jaar || D.per[r.pi].jaar == zoek.jaar) && (!q || (r.n + ' ' + r.x).toLowerCase().includes(q) || (/^\d/.test(qb) && (Math.abs(r.m) / 100).toFixed(2).startsWith(qb)))).reverse();
+  const s = l.reduce((a, r) => a + r.m, 0);
+  let jr = null; return `<div class="tus"><b>${mv(l.length, 'transactie', 'transacties')}</b><b>${s > 0 ? '+\u00a0' : ''}${eu2(s)}</b></div>` + l.slice(0, max).map(r => { const y = ymd(r.dn)[0], h = y !== jr ? `<h3 class="sub" style="padding-top:16px">${y}</h3>` : ''; jr = y; return h + txRij(r); }).join('') + (l.length > max ? '<button class="kn" style="width:100%;margin-top:12px" data-a="meer">Toon meer</button>' : '');
+}
+
+/* ---------- Dialogen en meldingen ---------- */
+const dlg = $('#dlg'); let klaar = null;
+function open_(html) { dlg.innerHTML = `<div class="dl">${html}</div>`; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
+const sluit = () => { if (dlg.open) dlg.close(); };
+dlg.addEventListener('click', e => { if (e.target === dlg && !dlg.dataset.vast) sluit(); });
+dlg.addEventListener('cancel', e => { if (dlg.dataset.vast) e.preventDefault(); });
+let tt, terugdraai = null;
+function meld(t, undo) { const el = $('#toast'); terugdraai = undo || null; el.innerHTML = `<span>${esc(t)}</span>${undo ? '<button data-a="undo">Ongedaan maken</button>' : ''}`; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => { el.hidden = true; }, undo ? 7000 : 4500); }
+const vraag = (t, u, ja) => { klaar = ja; open_(`<h2>${t}</h2><p>${u}</p><div class="rij"><button class="kn r" data-a="ja">Ja, doorgaan</button><button class="kn" data-a="sluit">Annuleren</button></div>`); };
+
+function zetCat(ids, key, cat, altijd) {
+  const set = new Set(ids), bij = (S.tx.find(t => set.has(t.id))?.m || 0) > 0, oud = S.tx.filter(t => set.has(t.id) || altijd && t.cat && t.m > 0 === bij && sleutel(t) === key).map(t => [t, t.cat]), oudR = { ...S.rules }, rk = soort(cat) === 'in' ? key + '|+' : key;
+  const leer = altijd && !key.startsWith('T:') && cat !== EENM;
+  if (leer) { S.rules[rk] = cat; if (bij && rk === key) delete S.rules[key + '|+']; oud.forEach(([t]) => { delete t.cat; }); } else S.tx.forEach(t => { if (set.has(t.id)) t.cat = cat; });
+  bewaar(); verversen();
+  return () => { oud.forEach(([t, c]) => { if (c) t.cat = c; else delete t.cat; }); if (leer) S.rules = oudR; bewaar(); verversen(); };
+}
+let kiesCb = null;
+function catKiezer(titel, nu, cb, extra = '') {
+  kiesCb = cb; const kn = c => `<button class="kn${c === nu ? ' p' : ''}" data-a="cat" data-v="${esc(c)}">${esc(c)}</button>`;
+  open_(`<div><h2>${titel}</h2>${extra}</div><h3>Uitgaven</h3><div class="chips">${[VAST, ...D.dag, EENM].map(kn).join('')}<button class="kn" data-a="catnieuw2">Nieuwe categorie</button></div><h3>Inkomsten en eigen geld</h3><div class="chips">${[SAL, INK, SPAAR, EIGEN].map(kn).join('')}</div><button class="kn" data-a="sluit">Annuleren</button>`);
+}
+function txDialoog(id) {
+  const r = D.rs.find(x => x.id === id); if (!r) return; const n = D.rs.filter(x => x.key === r.key).length, kan = !r.key.startsWith('T:');
+  catKiezer(esc(toon(r.n)), r.cat, c => { const a = kan && $('#altijd')?.checked; const u = zetCat([r.id], r.key, c, a); sluit(); meld(`${toon(r.n)}: ${c}`, u); },
+    `<p style="margin-top:4px"><b>${r.m > 0 ? '+ ' : ''}${eu2(Math.abs(r.m))}</b> op ${datL(r.dn)}, ${esc(S.accounts[r.a]?.naam)}</p>${r.x ? `<p class="sub klein" style="margin-top:4px;overflow-wrap:anywhere">${esc(r.x)}</p>` : ''}${kan ? `<label class="vink" style="margin-top:8px"><input type="checkbox" id="altijd"${n > 1 && r.cat !== EENM ? ' checked' : ''}> Altijd voor deze naam (${n} keer gevonden)</label>` : ''}`);
+}
+function vastDialoog(key) {
+  const v = D.vast.find(x => x.key === key); if (!v) return; const l = D.rs.filter(r => r.key === key && r.cat === VAST).reverse();
+  open_(`<h2>${esc(v.naam)}</h2><div class="veld"><label>Naam<input type="text" id="vn" maxlength="40" value="${esc(v.naam)}"></label><label>Hoe vaak<select id="vp">${[[0, 'Automatisch (' + (freq(v.p, v.vier) || 'onbekend').toLowerCase() + ')'], [1, 'Maandelijks'], [3, 'Per kwartaal'], [6, 'Per half jaar'], [12, 'Jaarlijks']].map(([w, t]) => `<option value="${w}"${v.wens === w ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div><div><h3>Laatste betalingen</h3>${l.slice(0, 6).map(r => `<div class="l"><span class="g">${datL(r.dn)}</span><b>${eu2(-r.m)}</b></div>`).join('')}</div><div class="rij"><button class="kn p" data-a="vastok" data-v="${esc(key)}">Opslaan</button><button class="kn" data-a="vastniet" data-v="${esc(key)}">Dit is geen vaste last</button><button class="kn" data-a="sluit">Annuleren</button></div>`);
+}
+
+/* ---------- Bestanden laden ---------- */
+async function lees(f) { const b = new Uint8Array(await f.arrayBuffer()); let t = new TextDecoder('utf-8').decode(b); if (t.includes('\uFFFD')) t = new TextDecoder('windows-1252').decode(b); return t; }
+async function laden(files) {
+  const goed = [], fout = [];
+  for (const f of files) { try { const r = leesING(await lees(f), f.name); r.fout ? fout.push([f.name, r.fout]) : goed.push([f.name, r]); } catch (e) { fout.push([f.name, 'Dit bestand kon niet worden gelezen.']); } }
+  if (!goed.length) { open_(`<h2>Laden is niet gelukt</h2>${fout.map(([n, u]) => `<p><b>${esc(n)}</b><br>${esc(u)}</p>`).join('')}<button class="kn p" data-a="sluit">Sluiten</button>`); return; }
+  const nieuw = {}; for (const [, r] of goed) for (const [a, q] of Object.entries(r.rek)) if (!S.accounts[a]) { nieuw[a] = nieuw[a] || { n: 0, spaar: q.spaar || !/^[A-Z]{2}\d\d/.test(a) }; nieuw[a].n += q.n; }
+  const door = async () => {
+    let n = 0, d = 0, mis = 0; for (const [, r] of goed) { const u = voegToe(S, r); n += u.nieuw; d += u.dubbel; mis += r.mis; }
+    S.lastImport = new Date().toISOString(); await bewaar(); perI = null; scherm = 'overzicht'; verversen(false); delete dlg.dataset.vast;
+    open_(`<h2>${n ? mv(n, 'transactie', 'transacties') + ' toegevoegd' : 'Niets nieuws gevonden'}</h2><p>${d ? mv(d, 'dubbele transactie', 'dubbele transacties') + ' overgeslagen. ' : ''}${D.bekend}% is ingedeeld${D.open.length ? `, nog ${mv(D.open.length, 'naam', 'namen')} te controleren` : ''}.</p>${mis ? `<p class="min">${mv(mis, 'regel was', 'regels waren')} niet leesbaar en ${mis === 1 ? 'is' : 'zijn'} overgeslagen.</p>` : ''}${fout.map(([a, u]) => `<p class="min"><b>${esc(a)}</b><br>${esc(u)}</p>`).join('')}<div class="rij">${D.open.length ? '<button class="kn p" data-a="naarlijst">Nu indelen</button>' : ''}<button class="kn" data-a="backup">Back-up maken</button><button class="kn" data-a="sluit">Naar het overzicht</button></div>`);
+  };
+  const ks = Object.keys(nieuw); if (!ks.length) return door();
+  dlg.dataset.vast = 1;
+  klaar = () => { ks.forEach((a, i) => { S.accounts[a] = { naam: $('#rn' + i).value.trim() || 'Rekening ' + a.slice(-4), type: $('#rt' + i).value, dek: [] }; }); door(); };
+  open_(`<h2>${ks.length > 1 ? 'Geef je rekeningen een naam' : 'Geef je rekening een naam'}</h2><p class="sub">Bijvoorbeeld: gezamenlijk, privé of sparen. Dit vraagt de app maar één keer.</p>${ks.map((a, i) => `<div><p class="klein sub" style="margin-bottom:6px">${esc(a)} · ${mv(nieuw[a].n, 'transactie', 'transacties')}</p><div class="veld"><label>Naam<input type="text" id="rn${i}" maxlength="30" placeholder="Rekening ${esc(a.slice(-4))}" autocomplete="off"></label><label>Soort<select id="rt${i}"><option value="betaal">Betaalrekening</option><option value="spaar"${nieuw[a].spaar ? ' selected' : ''}>Spaarrekening</option></select></label></div></div>`).join('')}<div class="rij"><button class="kn p" data-a="ja">Doorgaan</button><button class="kn" data-a="stopladen">Annuleren</button></div>`);
+}
+
+/* ---------- Back-up met wachtwoord ---------- */
+const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function sleutelVan(ww, zout, it) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(ww), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: zout, iterations: it, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
+async function versleutel(ww) { const zout = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), it = 600000; const c = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await sleutelVan(ww, zout, it), new TextEncoder().encode(JSON.stringify(S))); return JSON.stringify({ app: 'huishouden', v: 1, it, zout: b64(zout), iv: b64(iv), data: b64(new Uint8Array(c)) }); }
+async function ontsleutel(o, ww) { const p = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(o.iv) }, await sleutelVan(ww, ub64(o.zout), o.it), ub64(o.data)); return JSON.parse(new TextDecoder().decode(p)); }
+let bfile = null, burl = null, bterug = null;
+function backupStart() { open_(`<h2>Back-up maken</h2><p class="sub">Kies een wachtwoord van minstens 8 tekens. Zonder dit wachtwoord is de back-up niet te openen, ook niet door mij of een ander.</p><label>Wachtwoord<input type="password" id="w1" autocomplete="new-password"></label><label>Nog een keer<input type="password" id="w2" autocomplete="new-password"></label><p class="min" id="wf" role="alert"></p><div class="rij"><button class="kn p" data-a="backup2">Maken</button><button class="kn" data-a="sluit">Annuleren</button></div>`); }
+async function backup2() {
+  const a = $('#w1').value, f = $('#wf'); if (a.length < 8) { f.textContent = 'Gebruik minstens 8 tekens.'; return; } if (a !== $('#w2').value) { f.textContent = 'De wachtwoorden zijn niet gelijk.'; return; }
+  f.textContent = 'Bezig...';
+  try { const t = await versleutel(a), n = `huishouden-backup-${iso(vandaag())}.json`; bfile = new File([t], n, { type: 'application/json' }); } catch (e) { f.textContent = 'Versleutelen lukt hier niet. Open de app via het https-adres.'; return; }
+  if (burl) URL.revokeObjectURL(burl); burl = URL.createObjectURL(bfile);
+  let deel = false; try { deel = !!navigator.canShare?.({ files: [bfile] }); } catch (e) { /* niet ondersteund */ }
+  open_(`<h2>Back-up is klaar</h2><p>${deel ? 'Tik op Bewaren en kies "Bewaar in Bestanden".' : 'Tik op Bewaren om het bestand te downloaden.'}</p><div class="rij">${deel ? '<button class="kn p" data-a="deel">Bewaren</button>' : `<a class="kn p" style="display:inline-flex;align-items:center;text-decoration:none" href="${burl}" download="${bfile.name}" data-a="gedownload">Bewaren</a>`}<button class="kn" data-a="sluit">Sluiten</button></div>`);
+}
+const backupKlaar = () => { S.lastBackup = new Date().toISOString(); bewaar(); sluit(); verversen(); meld('Back-up bewaard'); };
+async function terugLees(f) { try { const o = JSON.parse(await f.text()); if (o.app !== 'huishouden' || !o.data) throw 0; bterug = o; open_(`<h2>Back-up terugzetten</h2><p class="sub">${esc(f.name)}</p>${S.tx.length ? '<p class="min">Dit vervangt alles wat nu in de app staat.</p>' : ''}<label>Wachtwoord<input type="password" id="w1" autocomplete="current-password"></label><p class="min" id="wf" role="alert"></p><div class="rij"><button class="kn p" data-a="terug2">Terugzetten</button><button class="kn" data-a="sluit">Annuleren</button></div>`); } catch (e) { open_('<h2>Dit is geen back-up van deze app</h2><p>Kies een bestand dat begint met huishouden-backup.</p><button class="kn p" data-a="sluit">Sluiten</button>'); } }
+async function terug2() { const f = $('#wf'); f.textContent = 'Bezig...'; let n; try { n = await ontsleutel(bterug, $('#w1').value); if (!Array.isArray(n.tx)) throw 0; } catch (e) { f.textContent = 'Het wachtwoord klopt niet, of het bestand is beschadigd.'; return; } S = Object.assign(leeg(), n); await bewaar(); sluit(); scherm = 'overzicht'; perI = null; verversen(false); meld('Back-up teruggezet'); }
+
+/* ---------- Knoppen ---------- */
+const kiesBestand = (id) => { const i = $(id); i.value = ''; i.click(); };
+function nieuweCat(cb) { klaar = () => { const n = $('#cn').value.trim().replace(/\s+/g, ' ').slice(0, 24); if (!n) return; const alle = [...dagcats(S), ...VASTECATS, OPEN], b = alle.find(c => c.toLowerCase() === n.toLowerCase()); if (!b) S.cats.push(n); cb(b || n); }; open_('<h2>Nieuwe categorie</h2><label>Naam<input type="text" id="cn" maxlength="24" autocomplete="off" placeholder="Bijvoorbeeld: Kinderen"></label><div class="rij"><button class="kn p" data-a="ja">Opslaan</button><button class="kn" data-a="sluit">Annuleren</button></div>'); $('#cn').focus(); }
+const groepKies = (id, c) => { const o = D.open.find(x => x.id === id); if (!o) return; const u = zetCat(o.l.map(r => r.id), o.key, c, true); meld(`${toon(o.l[0].n)}: ${c}`, u); };
+const ACT = {
+  ga: v => { scherm = v; perI = null; max = 100; if (v === 'tx') zoek = { q: '', cat: '', per: '', jaar: '' }; sluit(); verversen(false); $('h1')?.focus({ preventScroll: true }); },
+  laden: () => { if (echt) return meld('Stop eerst het voorbeeld.'); kiesBestand('#fcsv'); }, terug: () => kiesBestand('#fbak'),
+  per: v => { perI = +v; if (perI >= D.per.length - 1) perI = null; verversen(); }, jr: v => { jaar = +v; verversen(); },
+  sluit: () => sluit(), ja: () => { const k = klaar; klaar = null; if (k) k(); }, stopladen: () => { delete dlg.dataset.vast; sluit(); },
+  naarlijst: () => ACT.ga('lijst'), undo: () => { const u = terugdraai; $('#toast').hidden = true; if (u) u(); },
+  kies: (v, b) => groepKies(b.dataset.id, v),
+  anders: (v, b) => { const o = D.open.find(x => x.id === b.dataset.id); if (o) catKiezer(esc(toon(o.l[0].n)), null, c => { sluit(); groepKies(o.id, c); }); },
+  cat: v => { const k = kiesCb; if (k) k(v); }, catnieuw: () => nieuweCat(() => { bewaar(); sluit(); verversen(); }),
+  catnieuw2: () => { const k = kiesCb, a = $('#altijd')?.checked; nieuweCat(c => { dlg.insertAdjacentHTML('beforeend', `<input type="checkbox" id="altijd" hidden${a ? ' checked' : ''}>`); k(c); }); },
+  catweg: v => vraag(`${esc(v)} verwijderen?`, 'Transacties in deze categorie komen terug in de Controlelijst of krijgen het voorstel van de app.', () => { S.cats = S.cats.filter(c => c !== v); delete S.budgets[v]; for (const k in S.rules) if (S.rules[k] === v) delete S.rules[k]; S.tx.forEach(t => { if (t.cat === v) delete t.cat; }); bewaar(); sluit(); verversen(); }),
+  vergeet: v => { delete S.rules[v]; bewaar(); verversen(); $('details')?.setAttribute('open', ''); },
+  vast: v => vastDialoog(v), tx: v => txDialoog(v), meer: () => { max += 200; $('#txl').innerHTML = txLijst(); },
+  vastok: v => { const n = $('#vn').value.trim(), p = +$('#vp').value, oud = D.vast.find(x => x.key === v), o = { ...S.vast[v] }; if (n && n !== oud.naam) o.naam = n; if (p) { o.p = p; if (!S.rules[v]) S.rules[v] = VAST; } else delete o.p; S.vast[v] = o; bewaar(); sluit(); verversen(); },
+  vastniet: v => { const l = D.rs.filter(r => r.key === v && r.cat === VAST); catKiezer('Wat is het dan wel?', null, c => { const u = zetCat(l.map(r => r.id), v, c, true); sluit(); meld('Aangepast', u); }); },
+  vastzoek: () => { ACT.ga('tx'); meld('Tik op een betaling en kies Vaste lasten.'); },
+  budget: v => { const b = S.budgets[v] ?? D.voorstel[v]; klaar = () => { const n = parseFloat($('#bb').value.replace(',', '.')); if (Number.isFinite(n) && n >= 0) S.budgets[v] = Math.round(n * 100); bewaar(); sluit(); verversen(); }; open_(`<h2>Budget voor ${esc(v)}</h2><p class="sub">Voorstel op basis van je gemiddelde: ${D.voorstel[v] ? eu0(D.voorstel[v]) : 'nog niet bekend'}</p><label>Bedrag per maand in euro<input type="text" inputmode="decimal" id="bb" value="${b ? b / 100 : ''}"></label><div class="rij"><button class="kn p" data-a="ja">Opslaan</button><button class="kn" data-a="budgetauto" data-v="${esc(v)}">Voorstel gebruiken</button><button class="kn" data-a="sluit">Annuleren</button></div>`); $('#bb').select(); },
+  budgetauto: v => { delete S.budgets[v]; bewaar(); sluit(); verversen(); },
+  cel: (v, b) => { ACT.ga('tx'); zoek = { q: '', cat: b.dataset.c, per: b.dataset.p ? +b.dataset.p : '', jaar: b.dataset.p ? '' : b.dataset.j }; verversen(false); },
+  gatok: (v, b) => { const r = S.accounts[v]; (r.ok = r.ok || []).push(b.dataset.s); bewaar(); verversen(); },
+  rek: v => { const r = S.accounts[v], n = S.tx.filter(t => t.a === v).length; klaar = () => { r.naam = $('#rn').value.trim() || r.naam; r.type = $('#rt').value; bewaar(); sluit(); verversen(); }; open_(`<h2>${esc(r.naam)}</h2><p class="sub">${v} · ${mv(n, 'transactie', 'transacties')}</p><div class="veld"><label>Naam<input type="text" id="rn" maxlength="30" value="${esc(r.naam)}"></label><label>Soort<select id="rt"><option value="betaal">Betaalrekening</option><option value="spaar"${r.type === 'spaar' ? ' selected' : ''}>Spaarrekening</option></select></label></div><div class="rij"><button class="kn p" data-a="ja">Opslaan</button><button class="kn" data-a="sluit">Annuleren</button><button class="kn r" data-a="rekweg" data-v="${v}">Rekening verwijderen</button></div>`); },
+  rekweg: v => vraag('Deze rekening verwijderen?', 'Alle transacties van deze rekening verdwijnen uit de app.', () => { delete S.accounts[v]; S.tx = S.tx.filter(t => t.a !== v); bewaar(); sluit(); verversen(); }),
+  backup: () => echt ? meld('Dit is een voorbeeld, een back-up is niet nodig.') : backupStart(), backup2, terug2,
+  deel: async () => { try { await navigator.share({ files: [bfile] }); backupKlaar(); } catch (e) { if (e.name !== 'AbortError') meld('Bewaren is niet gelukt. Probeer het opnieuw.'); } },
+  gedownload: () => { setTimeout(backupKlaar, 300); },
+  wis: () => vraag('Alles wissen?', 'Dit kun je niet ongedaan maken. Zorg dat je een back-up hebt.', async () => { S = leeg(); await bewaar(); sluit(); scherm = 'overzicht'; verversen(false); }),
+  voorbeeld: () => { echt = S; S = leeg(); const v = voorbeeld(vandaag()); for (const [a, [naam, type]] of Object.entries(v.namen)) S.accounts[a] = { naam, type, dek: [] }; v.bestanden.forEach(([n, t]) => voegToe(S, leesING(t, n))); scherm = 'overzicht'; verversen(false); },
+  stopvb: () => { S = echt; echt = null; scherm = 'overzicht'; perI = null; verversen(false); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && ACT[b.dataset.a]) ACT[b.dataset.a](b.dataset.v, b); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('dialog input:not([type=checkbox])')) { e.preventDefault(); dlg.querySelector('.kn.p')?.click(); } });
+document.addEventListener('input', e => { if (e.target.id === 'zq') { zoek.q = e.target.value; max = 100; $('#txl').innerHTML = txLijst(); } });
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'fcsv' && t.files.length) laden([...t.files]); else if (t.id === 'fbak' && t.files.length) terugLees(t.files[0]);
+  else if (t.id === 'zc') { zoek.cat = t.value; max = 100; $('#txl').innerHTML = txLijst(); }
+  else if (t.id === 'zp') { zoek.jaar = t.value[0] === 'j' ? t.value.slice(1) : ''; zoek.per = t.value && !zoek.jaar ? +t.value : ''; max = 100; $('#txl').innerHTML = txLijst(); }
+  else if (t.id === 'istart') { S.set.start = t.value === 'auto' ? 'auto' : +t.value; bewaar(); verversen(); }
+  else if (t.id === 'igrens') { const n = +t.value; if (n >= 50) { S.set.grens = Math.round(n * 100); bewaar(); } verversen(); }
+});
+addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); if (!echt && e.dataTransfer?.files.length) laden([...e.dataTransfer.files]); });
+
+(async () => {
+  try { const o = await laad(); if (o) S = Object.assign(leeg(), o); } catch (e) { meld('De opslag is hier niet beschikbaar. Staat Safari op privé?'); }
+  verversen(false); navigator.storage?.persist?.().catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
